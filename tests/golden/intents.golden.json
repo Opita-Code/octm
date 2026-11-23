@@ -1,0 +1,14 @@
+{
+  "_nota": "Golden del contrato de intenciones. Si cambia el conjunto de intenciones o su nombre, el cambio es deliberado y el golden se actualiza a mano; el test falla mientras no lo hagas.",
+  "intenciones": [
+    "I1:correccion",
+    "I2:promesa",
+    "I3:regresion",
+    "I4:robustez",
+    "I5:trazabilidad",
+    "I6:integridad",
+    "I7:seguridad",
+    "I8:higiene",
+    "I9:costo"
+  ]
+}

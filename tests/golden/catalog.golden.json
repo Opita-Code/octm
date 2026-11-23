@@ -1,0 +1,8 @@
+{
+  "_nota": "Golden del catalogo: el numero de tools VIVAS por servidor. Sube cuando el servidor gana una tool y baja cuando una tool se retira; la comprobacion real la hace el linter contra el catalogo vivo del MCP.",
+  "servidores": {
+    "dark-memory": { "vivas": 81 },
+    "dark-research": { "vivas": 29 },
+    "dark-copilot": { "vivas": 42 }
+  }
+}

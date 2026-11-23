@@ -1,0 +1,96 @@
+{
+  "_nota": "Catalogo canonico de tools MCP, verificado contra el catalogo vivo el 2026-11-23 (dark-memory 81 y dark-research 57 con search(); dark-copilot 42 contra el repo y su catalogo, MCP caido ese dia). El estado por tool importa: una tool 'deprecada' sigue apareciendo en el catalogo y devuelve un envelope que remite a otro servidor; una tool 'congelada' es un shim que no debe invocarse. scripts/gen-catalog.ts genera references/tool-catalog.md desde este archivo; scripts/octm-lint.ts verifica que los totales cuadren y que el catalogo vivo coincida. NO editar a mano: regenerar y volver a verificar.",
+  "_reglas": [
+    "viva = se debe usar; deprecada = devuelve envelope {deprecated:true, successor:...} y se retira en v0.8.0; congelada = shim sin sucesor, no invocar.",
+    "Los totales los verifica el linter contra el catalogo vivo cuando el MCP esta conectado.",
+    "Este archivo es DATO: los .md son su render, nunca su fuente."
+  ],
+  "verificado": "2026-11-23",
+  "servidores": {
+    "dark-memory": {
+      "estado": "vivo",
+      "total": 81,
+      "vivas": [
+        "active_policy", "admin_migrate", "admin_schema_status", "admin_vacuum",
+        "agent_bootstrap", "agent_detect_environment", "agent_memory_archive",
+        "agent_memory_delegate", "agent_memory_entities", "agent_memory_get",
+        "agent_memory_list", "agent_memory_recall", "agent_memory_save",
+        "agent_memory_update", "agent_recommend_companions", "anomalies",
+        "artifact_context", "audit_export", "audit_verify", "consensus",
+        "delegate_intent", "embedder_setup_prompt", "error_get", "error_list",
+        "error_resolve", "error_summary", "event_log", "event_replay", "health_ping",
+        "judge", "judge_list_personas", "judge_options", "judge_util_normalize",
+        "judge_util_pattern_descriptions", "judge_util_trace",
+        "judge_util_validate_overrides", "judge_util_validate_trace",
+        "judge_util_verify", "judge_util_verify_hash", "judgment_history",
+        "llm_key_add", "llm_key_list", "llm_key_remove", "llm_provider_bind",
+        "llm_provider_probe", "llm_provider_status", "load_constitution",
+        "mark_superseded", "memory_state", "mindset_apply", "oauth_connect",
+        "oauth_disconnect", "oauth_status", "pipeline_status", "plan_create",
+        "plan_decide", "plan_get", "prograph_query", "project_create", "recall",
+        "recall_bitemporal", "research_recall", "research_resume_thread",
+        "research_topic", "resolve_drift", "session_close", "session_context",
+        "session_heartbeat", "session_recover", "session_resume", "session_resurrect",
+        "session_start", "session_status", "spec_context", "subagent_register",
+        "subagent_unregister", "vibe_compile", "vibe_publish", "vibe_spec",
+        "vlp_handle_event", "writes"
+      ],
+      "deprecadas": [],
+      "congeladas": []
+    },
+    "dark-research": {
+      "estado": "vivo",
+      "total": 57,
+      "vivas": [
+        "dark_research", "dark_research_academic", "dark_research_artifact_download",
+        "dark_research_artifact_get", "dark_research_artifact_list",
+        "dark_research_brand_delete", "dark_research_brand_get",
+        "dark_research_brand_list", "dark_research_cert", "dark_research_code",
+        "dark_research_compliance_get", "dark_research_compliance_list",
+        "dark_research_cve", "dark_research_dark", "dark_research_dns",
+        "dark_research_domain", "dark_research_drift_get", "dark_research_drift_list",
+        "dark_research_email", "dark_research_geo", "dark_research_ip",
+        "dark_research_multi", "dark_research_news", "dark_research_threat",
+        "dark_research_web", "text_anonymize", "url_extract_components",
+        "web_fetch", "web_search"
+      ],
+      "deprecadas": [
+        "dark_research_artifact_delete", "dark_research_artifact_log",
+        "dark_research_artifact_update", "dark_research_brand_register",
+        "dark_research_compliance_register", "dark_research_drift_log",
+        "dark_research_spec_create", "dark_research_spec_delete",
+        "dark_research_spec_get", "dark_research_spec_list",
+        "dark_research_spec_render", "dark_research_spec_update",
+        "dark_ssd_brand_match", "dark_ssd_compliance_check", "dark_ssd_consensus",
+        "dark_ssd_drift_judge", "dark_ssd_grounding_check",
+        "dark_ssd_list_evaluations", "dark_ssd_pii_detect",
+        "dark_ssd_prompt_injection_scan"
+      ],
+      "congeladas": [
+        "dark_mem_diff", "dark_mem_export_run", "dark_mem_link_research",
+        "dark_mem_list_items", "dark_mem_list_runs", "dark_mem_recall_research",
+        "dark_mem_schema_status", "dark_mem_status"
+      ]
+    },
+    "dark-copilot": {
+      "estado": "caido",
+      "_nota_estado": "El MCP dark-copilot esta registrado en opencode pero CAIDO el 2026-11-23: el binario bridge que apunta la configuracion no existe en la ruta declarada. Las 42 tools se verificaron contra el repo dark-copilot ese dia; re-verificar cuando el MCP levante.",
+      "total": 42,
+      "vivas": [
+        "analyze_screenshot", "browser_close_tab", "browser_restart",
+        "browser_start", "browser_status", "browser_stop", "browser_tabs",
+        "browser_use_tab", "click", "click_text", "console_get",
+        "convert_bytes", "convert_file", "daemon_events", "daemon_list_subs",
+        "daemon_subscribe", "daemon_unsubscribe", "execute_js", "extract_content",
+        "extract_feed", "extract_sidebar", "extract_stories", "find_elements",
+        "inject_script", "manipulate_storage", "modify_dom", "navigate",
+        "network_list", "override_geo", "raw_event", "screenshot",
+        "screenshot_element", "scroll", "session_reset", "snapshot_dom",
+        "snapshot_interactive", "snapshot_markdown", "snapshot_structure",
+        "sources_get", "sources_list", "storage_get", "type"
+      ],
+      "deprecadas": [],
+      "congeladas": []
+    }
+  }
+}

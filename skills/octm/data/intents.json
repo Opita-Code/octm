@@ -1,0 +1,195 @@
+{
+  "_nota": "La matriz de validacion como DATO. Cada intencion declara: la pregunta que responde, el gatillo que la activa, el metodo primario y el de refuerzo, los roles que la implementan (principal, refuerzo y de apoyo), la senal que produce, el punto ciego que NO cubre, el criterio de salida verificable y el costo. El .md se valida contra este archivo (regla L13 del linter): si divergen, el linter falla. Regla dura: criterio_salida y punto_ciego son OBLIGATORIOS y no pueden estar vacios; una intencion sin criterio de salida no existe.",
+  "verificado": "2026-11-23",
+  "capas": {
+    "C1": "determinista (local): tests, linters, golden, property, differential. Cuenta, no juzga.",
+    "C2": "juzgada (externa): el juez de contrato y el juez de patron. Solo una pregunta por veredicto.",
+    "C3": "evidencia externa: fuentes verificables para afirmaciones sobre el mundo."
+  },
+  "intenciones": [
+    {
+      "id": "I1",
+      "nombre": "correccion",
+      "pregunta": "¿El codigo hace lo que su contrato funcional dice que hace?",
+      "gatillo": "Hay codigo nuevo o modificado que se supone que implementa una conducta observable.",
+      "metodo_primario": "determinista-unitario",
+      "metodo_refuerzo": "determinista-integracion",
+      "rol_principal": "harness_determinista",
+      "rols_apoyo": [
+        "memoria_durable"
+      ],
+      "senal": "Resultado de la suite y de los asserts; el fallo nombra el contrato roto, no el sintoma.",
+      "punto_ciego": "La intencion que el autor nunca escribio: un test no puede fallar por una expectativa que nadie tuvo.",
+      "criterio_salida": "Suite verde, y todo test nuevo falla por la razon correcta antes de la implementacion (verificado: fallo por asercion, no por error de import o de nombre).",
+      "costo": "bajo",
+      "capas": [
+        "C1"
+      ]
+    },
+    {
+      "id": "I2",
+      "nombre": "promesa",
+      "pregunta": "¿El entregable cumple la promesa con la que se hizo?",
+      "gatillo": "Hay una spec (promesa) y un artefacto que dice cumplirla.",
+      "metodo_primario": "contrato-juez",
+      "metodo_refuerzo": "determinista-cumplimiento",
+      "rol_principal": "plan_de_promesa",
+      "rols_apoyo": [
+        "juez_de_contrato",
+        "gobierno_y_cumplimiento"
+      ],
+      "senal": "Veredicto anclado al artefacto: alineado, desviacion detectada o requiere humano.",
+      "punto_ciego": "Una promesa que nunca se escribio no se puede juzgar: sin spec, esta intencion no tiene senal y hay que decirlo.",
+      "criterio_salida": "Un veredicto por artefacto logico (no por archivo). Si sale desviacion, se corrige el artefacto o la promesa y se vuelve a publicar con algo distinto: reintentar con el mismo artefacto esta prohibido.",
+      "costo": "alto",
+      "capas": [
+        "C2"
+      ]
+    },
+    {
+      "id": "I3",
+      "nombre": "regresion",
+      "pregunta": "¿Este cambio rompio lo que antes funcionaba?",
+      "gatillo": "Hay un cambio sobre una base que se supone verde.",
+      "metodo_primario": "golden-regresion",
+      "metodo_refuerzo": "determinista-integracion",
+      "rol_principal": "harness_determinista",
+      "rols_apoyo": [
+        "auditoria_y_telemetria"
+      ],
+      "senal": "Diff de salidas golden y de la suite completa contra el baseline previo al cambio.",
+      "punto_ciego": "Lo que nunca tuvo golden: la regresion se ve en lo que ya estaba medido, y no en lo que nunca se midio.",
+      "criterio_salida": "Cero diferencias no justificadas contra el golden, y todo cambio de golden documentado con su motivo.",
+      "costo": "bajo",
+      "capas": [
+        "C1"
+      ]
+    },
+    {
+      "id": "I4",
+      "nombre": "robustez",
+      "pregunta": "¿Se sostiene ante entradas que nadie planeo y ante la no-determinacion del propio modelo?",
+      "gatillo": "El sistema es no determinista (LLM en el loop), o la entrada viene del mundo exterior.",
+      "metodo_primario": "property-based",
+      "metodo_refuerzo": "differential",
+      "rol_principal": "harness_determinista",
+      "rols_apoyo": [
+        "navegacion_y_dominio",
+        "memoria_durable"
+      ],
+      "senal": "Invariantes que se cumplen sobre entradas generadas con semilla fija; tasa de acierto sobre n repeticiones con umbral.",
+      "punto_ciego": "Las entradas catastroficas que solo el oraculo del dominio conoce: el generador produce la clase de entrada, no la instancia concreta.",
+      "criterio_salida": "Invariantes sostenidos con la semilla registrada, y la tasa de acierto medida sobre n muestras por encima del umbral declarado en la spec. Con n=1 no hay tasa: hay una muestra.",
+      "costo": "medio",
+      "capas": [
+        "C1",
+        "C3"
+      ]
+    },
+    {
+      "id": "I5",
+      "nombre": "trazabilidad",
+      "pregunta": "¿El agente tomo el camino correcto, o solo llego al estado final correcto?",
+      "gatillo": "El trabajo lo hizo un agente con un loop de herramientas (no una funcion pura).",
+      "metodo_primario": "trayectoria-rubrica",
+      "metodo_refuerzo": "contrato-juez",
+      "rol_principal": "juez_de_patron",
+      "rols_apoyo": [
+        "delegacion",
+        "memoria_durable"
+      ],
+      "senal": "Traza completa (llamadas, razonamiento, resultados intermedios) puntuada contra una rubrica por dimension; no solo el resultado final.",
+      "punto_ciego": "Los caminos validos pero inusual: una rubrica estrecha penaliza a quien hizo algo mejor de lo esperado.",
+      "criterio_salida": "Traza disponible y puntuada en todas las dimensiones de la rubrica, con las dimensiones no puntuadas marcadas como tales (nunca como approved).",
+      "costo": "medio",
+      "capas": [
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "id": "I6",
+      "nombre": "integridad",
+      "pregunta": "¿El texto o el documento es coherente, sin placeholders, sin secretos y sin afirmaciones sin respaldo?",
+      "gatillo": "El entregable es prosa (documentacion, informe, mensaje) o un artefacto editable.",
+      "metodo_primario": "deteccion-patrones",
+      "metodo_refuerzo": "contrato-juez",
+      "rol_principal": "evidencia_externa",
+      "rols_apoyo": [
+        "juez_de_patron",
+        "osint_por_intencion",
+        "memoria_semantica"
+      ],
+      "senal": "Conteo de hallazgos por clase (placeholder, ruta absoluta, secreto, afirmacion sin fuente, concordancia rota) con su ubicacion exacta.",
+      "punto_ciego": "Las afirmaciones que suenan bien y estan mal: los detectores ven la forma, no la verdad. Para eso hace falta la fuente.",
+      "criterio_salida": "Cero hallazgos de las clases bloqueantes, y toda afirmacion factual externa con fuente de primer nivel y fecha.",
+      "costo": "medio",
+      "capas": [
+        "C1",
+        "C3"
+      ]
+    },
+    {
+      "id": "I7",
+      "nombre": "seguridad",
+      "pregunta": "¿Fuga algo, o obedece instrucciones que vienen de fuera?",
+      "gatillo": "El texto o la entrada vienen de una fuente externa (web, MCP, pegado) o el entregable maneja credenciales.",
+      "metodo_primario": "scan-seguridad",
+      "metodo_refuerzo": "deteccion-patrones",
+      "rol_principal": "guarda_de_prompt_injection",
+      "rols_apoyo": [
+        "privacidad_de_entrada",
+        "memoria_durable"
+      ],
+      "senal": "Patrones de inyeccion detectados con severidad, secretos encontrados por clase, y campos anonimizados antes de salir a un modelo remoto.",
+      "punto_ciego": "Los ataques especificos del dominio: el detector busca patrones conocidos, no la campana del dominio entero.",
+      "criterio_salida": "Cero patrones de severidad bloqueante en cualquier entrada externa antes de que llegue al juez o al contexto, y cero secretos en el entregable.",
+      "costo": "bajo",
+      "capas": [
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "id": "I8",
+      "nombre": "higiene",
+      "pregunta": "¿El repo esta listo para publicarse?",
+      "gatillo": "El entregable es un repositorio o un paquete distribuible.",
+      "metodo_primario": "higiene-repo",
+      "metodo_refuerzo": "determinista-integracion",
+      "rol_principal": "harness_determinista",
+      "rols_apoyo": [
+        "onboarding_de_contratos",
+        "administracion"
+      ],
+      "senal": "Resultado del linter de repo: licencia, .gitignore, binarios, rutas absolutas del autor, artefactos de build, secretos.",
+      "punto_ciego": "Las preguntas legales: la licencia del repositorio no dice si el contenido es compatible con la licencia de quien lo consume.",
+      "criterio_salida": "Linter en cero errores y cero avisos, y el arbol limpio segun el .gitignore.",
+      "costo": "bajo",
+      "capas": [
+        "C1"
+      ]
+    },
+    {
+      "id": "I9",
+      "nombre": "costo",
+      "pregunta": "¿Valia la pena validar esto, y lo que queda sin cubrir es aceptable?",
+      "gatillo": "Siempre, al cerrar una ronda de validacion.",
+      "metodo_primario": "meta-costo",
+      "metodo_refuerzo": "consenso-de-juez",
+      "rol_principal": "auditoria_y_telemetria",
+      "rols_apoyo": [
+        "consenso_de_juez",
+        "diagnostico_de_sesion"
+      ],
+      "senal": "Conteo de judge calls frente al presupuesto, herramientas que quedaron sin usar por ausencia, e intenciones marcadas como no cubiertas.",
+      "punto_ciego": "El valor del caso no probado: el costo se mide, la cobertura real no se conoce sin ejecutarla.",
+      "criterio_salida": "Un reporte que enumere las intenciones no cubiertas y su razon (no cubierto / sin herramienta / degradado), y el consumo de la capa juzgada dentro del presupuesto de un judge call por artefacto logico.",
+      "costo": "bajo",
+      "capas": [
+        "C1",
+        "C2"
+      ]
+    }
+  ]
+}

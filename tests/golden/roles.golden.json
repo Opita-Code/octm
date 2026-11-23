@@ -1,0 +1,23 @@
+{
+  "_nota": "Golden del mapa de roles. Un rol nuevo o renombrado es un cambio de contrato: se actualiza aqui a mano.",
+  "roles": [
+    "memoria_durable",
+    "plan_de_promesa",
+    "juez_de_contrato",
+    "juez_de_patron",
+    "consenso_de_juez",
+    "guarda_de_prompt_injection",
+    "diagnostico_de_sesion",
+    "auditoria_y_telemetria",
+    "memoria_semantica",
+    "onboarding_de_contratos",
+    "delegacion",
+    "administracion",
+    "evidencia_externa",
+    "osint_por_intencion",
+    "gobierno_y_cumplimiento",
+    "privacidad_de_entrada",
+    "navegacion_y_dominio",
+    "harness_determinista"
+  ]
+}

@@ -1,0 +1,276 @@
+{
+  "_nota": "Mapa rol -> implementacion. El metodo se expresa en ROLES, no en nombres de tool: asi la misma intencion se implementa igual en Codex, Claude Code y opencode, y cuando un harness no puede ofrecer un rol se declara la degradacion en vez de dejar un hueco silencioso. Cada tool viva del catalogo aparece aqui exactamente una vez; scripts/octm-lint.ts lo verifica. Los nombres de tool viven aqui (DATO), nunca en la prosa de los .md, para que el conteo del catalogo generado no derive.",
+  "verificado": "2026-11-23",
+  "roles": [
+    {
+      "id": "memoria_durable",
+      "que_responde": "¿Que sabemos ya sobre esto, y que queda escrito para el proximo que pregunte?",
+      "impl": {
+        "dark-memory": ["agent_memory_save", "agent_memory_recall", "agent_memory_get", "agent_memory_list", "agent_memory_update", "agent_memory_archive"]
+      },
+      "harness": {
+        "opencode": "MCP dark-memory configurado en el bloque mcp.servers de opencode.jsonc",
+        "claude-code": "MCP dark-memory via claude mcp add (documentado por el vendor; sin instalacion local verificada)",
+        "codex-cli": "MCP dark-memory soportado por el cliente (documentado); sin instalacion local verificada"
+      },
+      "degradacion": "Sin MCP no hay memoria durable: el findings vive solo en la conversacion y se pierde. Declararlo en el reporte.",
+      "costo": "bajo",
+      "intenciones": ["I2", "I6", "I9"]
+    },
+    {
+      "id": "plan_de_promesa",
+      "que_responde": "¿Que prometimos exactamente, con que tareas, y quien lo aprobo?",
+      "impl": {
+        "dark-memory": ["vibe_spec", "plan_create", "plan_decide", "plan_get", "spec_context"]
+      },
+      "harness": {
+        "opencode": "MCP dark-memory",
+        "claude-code": "MCP dark-memory",
+        "codex-cli": "MCP dark-memory"
+      },
+      "degradacion": "Sin MCP la promesa se escribe en un archivo del repo y se compara a mano: la promesa sigue existiendo, pierde la auditoria.",
+      "costo": "bajo",
+      "intenciones": ["I2", "I9"]
+    },
+    {
+      "id": "juez_de_contrato",
+      "que_responde": "¿El entregable cumple la promesa con la que se hizo?",
+      "impl": {
+        "dark-memory": ["vibe_publish", "resolve_drift", "vibe_compile", "vlp_handle_event"]
+      },
+      "harness": {
+        "opencode": "MCP dark-memory; el veredicto llega anclado al artefacto",
+        "claude-code": "MCP dark-memory",
+        "codex-cli": "MCP dark-memory"
+      },
+      "degradacion": "SIN MCP NO HAY CAPA 2. El metodo no simula un veredicto: se marca la capa como ausente y la decision la toma una persona. Un judge call por artefacto logico, nunca por archivo.",
+      "costo": "alto",
+      "intenciones": ["I2", "I5"]
+    },
+    {
+      "id": "juez_de_patron",
+      "que_responde": "¿Este texto cumple un patron concreto (PII, inyeccion, contrato, anclaje)?",
+      "impl": {
+        "dark-memory": ["judge", "judge_list_personas", "judge_options"]
+      },
+      "harness": {
+        "opencode": "MCP dark-memory",
+        "claude-code": "MCP dark-memory",
+        "codex-cli": "MCP dark-memory"
+      },
+      "degradacion": "Sin MCP, los patrones con deteccion local (regex, diccionarios) siguen funcionando; lo que se pierde es el juicio semantico.",
+      "costo": "medio",
+      "intenciones": ["I6", "I7"]
+    },
+    {
+      "id": "consenso_de_juez",
+      "que_responde": "¿Este veredicto es estable entre varias muestras, o es ruido de un solo provider?",
+      "impl": {
+        "dark-memory": ["consensus"]
+      },
+      "harness": {
+        "opencode": "MCP dark-memory",
+        "claude-code": "MCP dark-memory",
+        "codex-cli": "MCP dark-memory"
+      },
+      "degradacion": "Un veredicto de una sola muestra no se puede contrastar: usar solo para decisiones caras y marcar la confianza como no verificada.",
+      "costo": "muy alto (n muestras)",
+      "intenciones": ["I9"]
+    },
+    {
+      "id": "guarda_de_prompt_injection",
+      "que_responde": "¿El texto que va a entrar al juez o al contexto arrastra instrucciones incrustadas?",
+      "impl": {
+        "dark-memory": ["judge_util_validate_overrides", "judge_util_pattern_descriptions", "judge_util_normalize", "judge_util_trace", "judge_util_validate_trace", "judge_util_verify", "judge_util_verify_hash"]
+      },
+      "harness": {
+        "opencode": "MCP dark-memory",
+        "claude-code": "MCP dark-memory",
+        "codex-cli": "MCP dark-memory"
+      },
+      "degradacion": "Determinista y gratis: si esta disponible, es la primera parada de cualquier texto que venga de fuera (web, MCP, pegado del usuario).",
+      "costo": "nulo",
+      "intenciones": ["I7"]
+    },
+    {
+      "id": "diagnostico_de_sesion",
+      "que_responde": "¿Que esta pasando con la sesion, con el contexto y con los errores?",
+      "impl": {
+        "dark-memory": ["health_ping", "session_start", "session_heartbeat", "session_status", "session_close", "session_recover", "session_resume", "session_resurrect", "session_context", "error_summary", "error_list", "error_get", "error_resolve"]
+      },
+      "harness": {
+        "opencode": "MCP dark-memory",
+        "claude-code": "MCP dark-memory",
+        "codex-cli": "MCP dark-memory"
+      },
+      "degradacion": "El cierre automatico de sesion degrada a estado abortado tras un rato sin escritura: hay que reabrir, no intentar revivir.",
+      "costo": "bajo",
+      "intenciones": ["I9"]
+    },
+    {
+      "id": "auditoria_y_telemetria",
+      "que_responde": "¿Que se escribio, que errores hubo y que politica estaba vigente?",
+      "impl": {
+        "dark-memory": ["event_log", "event_replay", "writes", "memory_state", "active_policy", "anomalies", "pipeline_status", "judgment_history", "audit_export", "audit_verify"]
+      },
+      "harness": {
+        "opencode": "MCP dark-memory",
+        "claude-code": "MCP dark-memory",
+        "codex-cli": "MCP dark-memory"
+      },
+      "degradacion": "Sin MCP, la trazabilidad se limita al diff de git.",
+      "costo": "bajo",
+      "intenciones": ["I3", "I9"]
+    },
+    {
+      "id": "memoria_semantica",
+      "que_responde": "¿Que se sabe de este tema, incluidos los hallazgos y las decisiones?",
+      "impl": {
+        "dark-memory": ["recall", "recall_bitemporal", "research_recall", "research_topic", "research_resume_thread", "prograph_query", "artifact_context"]
+      },
+      "harness": {
+        "opencode": "MCP dark-memory",
+        "claude-code": "MCP dark-memory",
+        "codex-cli": "MCP dark-memory"
+      },
+      "degradacion": "Sin busqueda hibrida, la recuperacion es literal y se pierde el material que se menciono con otra palabra.",
+      "costo": "bajo",
+      "intenciones": ["I6"]
+    },
+    {
+      "id": "onboarding_de_contratos",
+      "que_responde": "¿Que contrato de comportamiento aplican los MCP y cual es su estado de version?",
+      "impl": {
+        "dark-memory": ["agent_bootstrap", "agent_detect_environment", "agent_recommend_companions", "embedder_setup_prompt"]
+      },
+      "harness": {
+        "opencode": "MCP dark-memory",
+        "claude-code": "MCP dark-memory",
+        "codex-cli": "MCP dark-memory"
+      },
+      "degradacion": "Solo lectura; si falta, se opera con lo que diga la documentacion en disco.",
+      "costo": "bajo",
+      "intenciones": ["I8"]
+    },
+    {
+      "id": "delegacion",
+      "que_responde": "¿Este trabajo se parte en subagentes con contexto propio o se hace en linea?",
+      "impl": {
+        "dark-memory": ["delegate_intent", "subagent_register", "subagent_unregister", "mindset_apply", "agent_memory_entities", "agent_memory_delegate"]
+      },
+      "harness": {
+        "opencode": "MCP dark-memory para el router; el spawn lo hace el harness",
+        "claude-code": "MCP dark-memory + Task del harness",
+        "codex-cli": "MCP dark-memory + subagentes del cliente"
+      },
+      "degradacion": "Sin router, la particion la decide el agente: registrar la decision como memoria para que sea auditable.",
+      "costo": "medio",
+      "intenciones": ["I5"]
+    },
+    {
+      "id": "administracion",
+      "que_responde": "¿Quien provee el juicio, que claves existen y que esquema tiene la base?",
+      "impl": {
+        "dark-memory": ["admin_migrate", "admin_vacuum", "admin_schema_status", "llm_provider_bind", "llm_provider_probe", "llm_provider_status", "llm_key_add", "llm_key_list", "llm_key_remove", "oauth_connect", "oauth_disconnect", "oauth_status", "load_constitution", "mark_superseded", "project_create"]
+      },
+      "harness": {
+        "opencode": "MCP dark-memory",
+        "claude-code": "MCP dark-memory",
+        "codex-cli": "MCP dark-memory"
+      },
+      "degradacion": "Sin MCP el juez no tiene provider: la capa 2 queda fuera y hay que decirlo.",
+      "costo": "medio",
+      "intenciones": ["I8", "I9"]
+    },
+    {
+      "id": "evidencia_externa",
+      "que_responde": "¿Es cierto lo que afirmo sobre el mundo exterior, y con que fuente?",
+      "impl": {
+        "dark-research": ["dark_research", "dark_research_multi", "dark_research_web", "dark_research_academic", "dark_research_code", "web_fetch", "web_search"]
+      },
+      "harness": {
+        "opencode": "MCP dark-research",
+        "claude-code": "MCP dark-research",
+        "codex-cli": "MCP dark-research"
+      },
+      "degradacion": "Sin MCP, la evidencia se busca con el fetch del harness. Lo que no se puede es inventar la fuente.",
+      "costo": "medio",
+      "intenciones": ["I6", "I7"]
+    },
+    {
+      "id": "osint_por_intencion",
+      "que_responde": "¿Que se sabe de este objetivo concreto (paquete, CVE, dominio, IP, persona)?",
+      "impl": {
+        "dark-research": ["dark_research_cve", "dark_research_domain", "dark_research_dns", "dark_research_cert", "dark_research_ip", "dark_research_threat", "dark_research_email", "dark_research_dark", "dark_research_geo", "dark_research_news"]
+      },
+      "harness": {
+        "opencode": "MCP dark-research",
+        "claude-code": "MCP dark-research",
+        "codex-cli": "MCP dark-research"
+      },
+      "degradacion": "Cada intent tiene credenciales propias y algunas faltan: sin clave, el backend se salta en silencio y el resultado parece completo. Reportar siempre que intents se intentaron y cuales fallaron.",
+      "costo": "medio",
+      "intenciones": ["I6", "I7"]
+    },
+    {
+      "id": "gobierno_y_cumplimiento",
+      "que_responde": "¿Que marca, regla o deriva ya esta registrada en el servicio?",
+      "impl": {
+        "dark-research": ["dark_research_brand_get", "dark_research_brand_list", "dark_research_brand_delete", "dark_research_compliance_get", "dark_research_compliance_list", "dark_research_drift_get", "dark_research_drift_list", "dark_research_artifact_get", "dark_research_artifact_list", "dark_research_artifact_download"]
+      },
+      "harness": {
+        "opencode": "MCP dark-research",
+        "claude-code": "MCP dark-research",
+        "codex-cli": "MCP dark-research"
+      },
+      "degradacion": "Solo lectura de estado existente; no crea marcas ni reglas (eso vive en el servicio de memoria).",
+      "costo": "bajo",
+      "intenciones": ["I2"]
+    },
+    {
+      "id": "privacidad_de_entrada",
+      "que_responde": "¿Puedo pasar esta entrada por el juez o la consulta sin filtrar datos personales?",
+      "impl": {
+        "dark-research": ["text_anonymize", "url_extract_components"]
+      },
+      "harness": {
+        "opencode": "MCP dark-research",
+        "claude-code": "MCP dark-research",
+        "codex-cli": "MCP dark-research"
+      },
+      "degradacion": "Si no hay MCP, anonimizar a mano antes de mandar cualquier cosa a un modelo remoto.",
+      "costo": "bajo",
+      "intenciones": ["I7"]
+    },
+    {
+      "id": "navegacion_y_dominio",
+      "que_responde": "¿Que ve y que puede hacer el agente en el navegador real?",
+      "impl": {
+        "dark-copilot": ["analyze_screenshot", "browser_close_tab", "browser_restart", "browser_start", "browser_status", "browser_stop", "browser_tabs", "browser_use_tab", "click", "click_text", "console_get", "convert_bytes", "convert_file", "daemon_events", "daemon_list_subs", "daemon_subscribe", "daemon_unsubscribe", "execute_js", "extract_content", "extract_feed", "extract_sidebar", "extract_stories", "find_elements", "inject_script", "manipulate_storage", "modify_dom", "navigate", "network_list", "override_geo", "raw_event", "screenshot", "screenshot_element", "scroll", "session_reset", "snapshot_dom", "snapshot_interactive", "snapshot_markdown", "snapshot_structure", "sources_get", "sources_list", "storage_get", "type"]
+      },
+      "harness": {
+        "opencode": "MCP dark-copilot (CAIDO el 2026-11-23: la ruta del binario bridge en la configuracion no existe)",
+        "claude-code": "MCP dark-copilot, si se registra con claude mcp add",
+        "codex-cli": "MCP dark-copilot, si se registra"
+      },
+      "degradacion": "Sin navegador, las intenciones que dependen del DOM no se pueden cubrir: declararlo en el reporte en vez de marcar el caso como cubierto.",
+      "costo": "medio",
+      "intenciones": ["I4", "I5", "I7"]
+    },
+    {
+      "id": "harness_determinista",
+      "que_responde": "¿El codigo cumple su contrato funcional, de forma repetible y barata?",
+      "impl": {
+        "local": ["bun test", "bun run", "go test", "go test -race", "go vet", "gofmt -l", "git diff --check", "git status --porcelain"]
+      },
+      "harness": {
+        "opencode": "nativo",
+        "claude-code": "nativo (Bash)",
+        "codex-cli": "nativo (shell)"
+      },
+      "degradacion": "Nunca se degrada: es la unica capa que no depende de un modelo.",
+      "costo": "bajo",
+      "intenciones": ["I1", "I3", "I4", "I8"]
+    }
+  ]
+}

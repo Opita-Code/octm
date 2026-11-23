@@ -1,0 +1,43 @@
+# secrets and local config
+.env
+.env.*
+*.secret.*
+secrets.json
+mail.secrets.json
+
+# dependencies
+node_modules/
+bun.lockb
+
+# build output
+dist/
+out/
+build/
+*.tsbuildinfo
+
+# binaries and archives that must never enter the repo
+*.exe
+*.dll
+*.so
+*.dylib
+*.zip
+*.tar
+*.gz
+*.7z
+
+# logs and scratch
+*.log
+*.jsonl
+.tmp/
+tmp/
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# test output
+coverage/
+*.lcov

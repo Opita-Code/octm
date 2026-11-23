@@ -1,0 +1,19 @@
+{
+  "name": "octm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Opita Code Testing Method (OCTM): validation matrix, intent-driven pipeline and tooling for testing LLM-driven work with the same rigour the work itself deserves.",
+  "license": "MIT",
+  "engines": {
+    "bun": ">=1.4.0"
+  },
+  "scripts": {
+    "lint": "bun run skills/octm/scripts/octm-lint.ts",
+    "test": "bun test",
+    "catalog": "bun run skills/octm/scripts/gen-catalog.ts",
+    "report": "bun run skills/octm/scripts/octm-report.ts",
+    "validate": "bun run lint && bun test",
+    "all": "bun run validate && bun run catalog"
+  }
+}

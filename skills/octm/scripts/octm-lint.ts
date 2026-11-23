@@ -4,7 +4,8 @@
  *
  * QUE COMPRUEBA (y por que cada una existe):
  *  L1  El SKILL.md tiene frontmatter con name y description (sin description la skill no se anuncia al modelo).
- *  L2  El bloque de catalogo generado esta sincronizado con los datos (delega en gen-catalog --check).
+ *  L2  El SKILL.md tiene los marcadores del bloque de catalogo generado. Su sincronia con
+ *      los datos la comprueba gen-catalog.ts --check, que la suite de tests invoca.
  *  L3  Toda tool viva esta asignada a exactamente un rol y toda tool de un rol existe en el catalogo.
  *  L4  Los totales por servidor cuadran con las listas de vivas, deprecadas y congeladas.
  *  L5  Cada intencion tiene senal, punto ciego, criterio de salida y roles existentes; los ids son unicos.
@@ -15,12 +16,14 @@
  *  L10 El catalogo del SKILL.md no tiene tools repetidas ni contores desalineados.
  *  L11 Concordancia de articulo y genero (el/la + sustantivo femenino).
  *  L12 Palabras pegadas o tokens ajenos (bigramas de consonantes imposibles en espanol).
+ *  L13 La matriz de validacion en .md coincide con el dato: misma senal, mismo punto
+ *      ciego, mismo criterio de salida y mismos roles en cada intencion.
  *
  * SALIDA: errores (exit 1) y avisos (exit 0; con --strict tambien fallan los avisos).
  */
 
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
-import { dirname, extname, join, relative, resolve, sep } from "node:path";
+import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));

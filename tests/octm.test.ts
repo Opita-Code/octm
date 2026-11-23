@@ -11,7 +11,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -26,10 +26,10 @@ const intents = readJson<any>(join(SKILL_DIR, "data", "intents.json"));
 const skillMd = readFileSync(join(SKILL_DIR, "SKILL.md"), "utf8");
 
 const walk = (dir: string, acc: string[] = []): string[] => {
-  for (const e of require("node:fs").readdirSync(dir) as string[]) {
+  for (const e of readdirSync(dir)) {
     if ([".git", "node_modules", "dist", "coverage"].includes(e)) continue;
     const p = join(dir, e);
-    if (require("node:fs").statSync(p).isDirectory()) walk(p, acc);
+    if (statSync(p).isDirectory()) walk(p, acc);
     else if (/\.(md|ts|json|toml|yml|yaml)$/.test(e)) acc.push(p);
   }
   return acc;
@@ -164,13 +164,21 @@ describe("OCTM — autovalidacion del metodo", () => {
   });
 
   test("el linter detecta un error cuando se le inyecta uno (el linter no es vacio)", () => {
-    const tmp = join(REPO, ".tmp-lint-selftest.md");
-    require("node:fs").writeFileSync(tmp, "# x\n\nvease `C:\\Users\\otro\\secreto\\archivo.md`\n", "utf8");
-    const r = Bun.spawnSync(["bun", "run", join(SKILL_DIR, "scripts", "octm-lint.ts")]);
-    const out = r.stdout.toString() + r.stderr.toString();
-    require("node:fs").unlinkSync(tmp);
-    expect(out).toContain("ERROR");
-    expect(r.exitCode).toBe(1);
+    // El archivo va en tmp/ porque el .gitignore lo excluye del repo: si el test falla a
+    // mitad, no queda basura versionable. Y va en tmp/ y no en .tmp/ porque el linter
+    // excluye .tmp/ de su propio recorrido: el archivo tiene que estar donde el linter mira.
+    const tmpDir = join(REPO, "tmp");
+    mkdirSync(tmpDir, { recursive: true });
+    const tmp = join(tmpDir, "lint-selftest.md");
+    writeFileSync(tmp, "# x\n\nvease `C:\\Users\\otro\\secreto\\archivo.md`\n", "utf8");
+    try {
+      const r = Bun.spawnSync(["bun", "run", join(SKILL_DIR, "scripts", "octm-lint.ts")]);
+      const out = r.stdout.toString() + r.stderr.toString();
+      expect(out).toContain("ERROR");
+      expect(r.exitCode).toBe(1);
+    } finally {
+      if (existsSync(tmp)) unlinkSync(tmp);
+    }
   });
 
   test("las afirmaciones del SOTA llevan fuente", () => {
@@ -195,6 +203,67 @@ describe("OCTM — autovalidacion del metodo", () => {
     const golden = readJson<any>(join(REPO, "tests", "golden", "roles.golden.json"));
     const actual = roles.roles.map((r: any) => r.id).sort();
     expect(actual).toEqual([...golden.roles].sort());
+  });
+
+  test("el generador de reporte: una ronda incompleta no cierra y el presupuesto se deriva", () => {
+    const REPORT = join(SKILL_DIR, "scripts", "octm-report.ts");
+    const tmpDir = join(REPO, "tmp");
+    mkdirSync(tmpDir, { recursive: true });
+    const escribir = (nombre: string, datos: any) => {
+      const p = join(tmpDir, nombre);
+      writeFileSync(p, JSON.stringify(datos, null, 2), "utf8");
+      return p;
+    };
+    const correr = (p: string) => {
+      const r = Bun.spawnSync(["bun", "run", REPORT, "--signals", p]);
+      return { code: r.exitCode, out: r.stdout.toString() + r.stderr.toString() };
+    };
+    const ids = intents.intenciones.map((i: any) => i.id);
+    const base = {
+      fecha: "2026-11-23",
+      artefacto_logico: "prueba",
+      artefactos_logicos: 1,
+      judge_calls: 1,
+      intenciones: ids.map((id: string) => ({ id, estado: "cubierta", senal: "ok" })),
+    };
+
+    const p1 = escribir("signals-ok.json", base);
+    const r1 = correr(p1);
+    expect(r1.code).toBe(0);
+    expect(r1.out).toContain("La ronda cierra");
+    // las nueve intenciones de la matriz aparecen en la tabla, no solo las declaradas
+    expect((r1.out.match(/^\| I\d/gm) ?? []).length).toBe(intents.intenciones.length);
+
+    const p2 = escribir("signals-missing.json", { ...base, intenciones: base.intenciones.slice(0, -1) });
+    const r2 = correr(p2);
+    expect(r2.code).toBe(1);
+    expect(r2.out).toContain("SIN MOTIVO");
+    expect(r2.out).toContain("La ronda NO cierra");
+
+    const p3 = escribir("signals-over.json", { ...base, judge_calls: 3 });
+    const r3 = correr(p3);
+    expect(r3.code).toBe(1);
+    expect(r3.out).toContain("EXCEDIDO");
+
+    // una intencion declarada cubierta pero sin senal NO es una cobertura: es un hueco sin motivo
+    const sinSenal = base.intenciones.map((i: any, k: number) => (k === 0 ? { ...i, senal: "" } : i));
+    const p4 = escribir("signals-nosignal.json", { ...base, intenciones: sinSenal });
+    const r4 = correr(p4);
+    expect(r4.code).toBe(1);
+    expect(r4.out).toContain("SIN MOTIVO");
+    expect(r4.out).toContain("La ronda NO cierra");
+
+    // una intencion degradada sin motivo tampoco puede dejar cerrar la ronda
+    const degr = base.intenciones.map((i: any, k: number) =>
+      k === 0 ? { ...i, estado: "degradada", senal: "parcial", motivo: "" } : i
+    );
+    const p5 = escribir("signals-degraded.json", { ...base, intenciones: degr });
+    const r5 = correr(p5);
+    expect(r5.code).toBe(1);
+    expect(r5.out).toContain("SIN MOTIVO");
+    expect(r5.out).toContain("La ronda NO cierra");
+
+    for (const p of [p1, p2, p3, p4, p5]) if (existsSync(p)) unlinkSync(p);
   });
 
   test("el golden del catalogo coincide con los conteos actuales", () => {

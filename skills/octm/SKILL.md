@@ -90,6 +90,15 @@ Atajos y trampas:
 
 - **Fase 0 saltada** -> la ronda no tiene criterio y el reporte no puede cerrarse.
 - **Fase 1 saltada** -> no hay forma de distinguir "roto" de "nunca funciono".
+- **Fase 2 con tests que pasan por la razon equivocada** -> un fallo por error de import
+  o por un nombre mal escrito no prueba el comportamiento: prueba que el archivo existe.
+  El test nuevo tiene que fallar por asercion. Y un golden que se actualiza sin motivo
+  escrito convierte la regresion en invisible.
+- **Fase 3 con una cascada de fuentes** -> un articulo que repite un anuncio de release
+  no es corroboracion: es la misma afirmacion a un hop de distancia. Para version, fecha,
+  CVE o fix, la fuente es la del proyecto. Y un motor de busqueda que devuelve cero
+  resultados no prueba que el hecho no exista: varios backends se saltan en silencio
+  cuando falta su credencial.
 - **Fase 4 repetida con el mismo artefacto** -> prohibida. Si el veredicto fue desviacion,
   se cambia el artefacto (o la promesa) y se vuelve a publicar. Repetir sin cambiar nada
   es un bucle que consume presupuesto.

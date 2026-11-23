@@ -8,9 +8,17 @@
  * juzgada cabe en el presupuesto de un judge call por artefacto logico. Una intencion no cubierta sin
  * motivo es un hueco silencioso: esto los hace explicitos.
  *
+ * REGLA DURA: el presupuesto NO se declara, se DERIVA. Es el numero de artefactos logicos de la ronda
+ * por UN judge call por artefacto logico. Un campo que el usuario puede escribir a mano no es un
+ * presupuesto: es una intencion. Si el archivo trae un budget_judge_calls que no cuadra con el derivado,
+ * se reporta como discrepancia en vez de adoptarlo en silencio.
+ *
  * USO:
  *   bun run skills/octm/scripts/octm-report.ts --signals <senales.json> [--out <reporte.md>]
  *   bun run skills/octm/scripts/octm-report.ts --plantilla          # imprime el esqueleto de senales
+ *
+ * DEPENDENCIAS: ninguna externa. Los unicos imports son modulos integrados del runtime
+ * (node:fs, node:path, node:url): no se instalan, no se versionan y no pueden romperse.
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -21,10 +29,14 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SKILL_DIR = resolve(HERE, "..");
 const INTENTS = join(SKILL_DIR, "data", "intents.json");
 
+/** Regla dura del metodo: un judge call por artefacto logico, nunca por archivo. */
+const MAX_JUDGE_CALLS_POR_ARTEFACTO = 1;
+
 type Intent = { id: string; nombre: string; criterio_salida: string; punto_ciego: string };
 type Signals = {
   fecha?: string;
   artefacto_logico?: string;
+  artefactos_logicos?: number;
   judge_calls?: number;
   budget_judge_calls?: number;
   herramientas_ausentes?: string[];
@@ -43,8 +55,8 @@ if (process.argv.includes("--plantilla")) {
       {
         fecha: "AAAA-MM-DD",
         artefacto_logico: "SKILL.md",
+        artefactos_logicos: 1,
         judge_calls: 0,
-        budget_judge_calls: 1,
         herramientas_ausentes: [],
         intenciones: intents.map((i) => ({ id: i.id, estado: "cubierta", senal: "", motivo: "" })),
       },
@@ -64,50 +76,85 @@ if (!signalsPath || !existsSync(signalsPath)) {
 const intents = (JSON.parse(readFileSync(INTENTS, "utf8")) as { intenciones: Intent[] }).intenciones;
 const signals = JSON.parse(readFileSync(signalsPath, "utf8")) as Signals;
 
-const byId = new Map(intents.map((i) => [i.id, i]));
-const seen = new Set<string>();
+const porId = new Map((signals.intenciones ?? []).map((it) => [it.id, it]));
+const declaradas = new Set((signals.intenciones ?? []).map((it) => it.id));
+
 const rows: string[] = [];
 const huecos: string[] = [];
 let degradationCount = 0;
+let coveredCount = 0;
 
-for (const it of signals.intenciones ?? []) {
-  const def = byId.get(it.id);
-  if (!def) {
-    huecos.push(`intencion desconocida en las senales: ${it.id}`);
+// TODAS las intenciones de la matriz entran en la tabla, incluidas las que las senales no mencionan:
+// una intencion ausente es un hueco, no una fila que se puede omitir en silencio.
+for (const def of intents) {
+  const it = porId.get(def.id);
+  const celda = (estado: string, texto: string) =>
+    `| ${def.id} | ${def.nombre} | ${estado} | ${texto.replace(/\|/g, "\\|")} | ${def.criterio_salida} |`;
+
+  if (!it) {
+    const motivo = "SIN MOTIVO: la intencion no aparece en las senales de la ronda";
+    huecos.push(`${def.id} (${def.nombre}) no cubierta: ${motivo}`);
+    rows.push(celda("no_cubierta", motivo));
     continue;
   }
-  seen.add(it.id);
+
   if (it.estado === "no_cubierta") {
-    huecos.push(`${it.id} (${def.nombre}) no cubierta${it.motivo ? `: ${it.motivo}` : " SIN MOTIVO"}`);
+    const motivo = it.motivo?.trim() ? it.motivo.trim() : "SIN MOTIVO";
+    huecos.push(`${def.id} (${def.nombre}) no cubierta: ${motivo}`);
+    rows.push(celda("no_cubierta", motivo));
   } else if (it.estado === "degradada") {
     degradationCount++;
-    huecos.push(`${it.id} (${def.nombre}) degradada${it.motivo ? `: ${it.motivo}` : ""}`);
+    // una degradada sin motivo no explica que se perdio: bloquea el cierre igual que un hueco.
+    const motivo = it.motivo?.trim() ? it.motivo.trim() : "SIN MOTIVO";
+    huecos.push(`${def.id} (${def.nombre}) degradada: ${motivo}`);
+    rows.push(celda("degradada", (it.senal ?? "").trim() || motivo));
+  } else {
+    const senal = (it.senal ?? "").trim();
+    if (!senal) {
+      // declarada cubierta pero sin senal que la respalde: es un hueco sin motivo, no una cobertura.
+      huecos.push(`${def.id} (${def.nombre}) declarada cubierta sin senal: SIN MOTIVO`);
+      rows.push(celda("cubierta", "SIN MOTIVO: declarada cubierta pero sin senal que la respalde"));
+    } else {
+      coveredCount++;
+      rows.push(celda("cubierta", senal));
+    }
   }
-  rows.push(`| ${it.id} | ${def.nombre} | ${it.estado} | ${(it.senal ?? it.motivo ?? "").replace(/\|/g, "\\|")} | ${def.criterio_salida} |`);
 }
 
-for (const i of intents) {
-  if (!seen.has(i.id)) huecos.push(`${i.id} (${i.nombre}) no aparece en las senales`);
+// intenciones en las senales que no existen en la matriz: son un error del archivo de senales.
+for (const id of declaradas) {
+  if (!intents.some((i) => i.id === id)) huecos.push(`intencion desconocida en las senales: ${id}`);
 }
 
+const artefactos = signals.artefactos_logicos ?? 1;
+const budget = artefactos * MAX_JUDGE_CALLS_POR_ARTEFACTO;
 const judgeCalls = signals.judge_calls ?? 0;
-const budget = signals.budget_judge_calls ?? 1;
 const overBudget = judgeCalls > budget;
+
+// El budget declarado en el archivo se compara con el derivado, no se adopta.
+if (signals.budget_judge_calls !== undefined && signals.budget_judge_calls !== budget) {
+  huecos.push(
+    `presupuesto declarado (${signals.budget_judge_calls}) distinto del derivado (${artefactos} artefacto(s) logico(s) x ${MAX_JUDGE_CALLS_POR_ARTEFACTO} judge call = ${budget}): manda el derivado`
+  );
+}
+
+const sinMotivo = huecos.some((h) => h.includes("SIN MOTIVO"));
+const noCierra = overBudget || sinMotivo;
 
 const md: string[] = [];
 md.push(`# Reporte de ronda — ${signals.artefacto_logico ?? "sin artefacto"}`);
 md.push("");
 md.push(`Fecha: ${signals.fecha ?? "sin fecha"}`);
 md.push("");
-md.push("| Intencion | Nombre | Estado | Senal | Criterio de salida |");
-md.push("|---|---|---|---|---|");
+md.push(`| Intencion | Nombre | Estado | Senal | Criterio de salida |`);
+md.push(`|---|---|---|---|---|`);
 md.push(...rows);
 md.push("");
 md.push("## Veredicto de salida");
 md.push("");
-md.push(`- Judge calls: ${judgeCalls} de un presupuesto de ${budget} (un judge call por artefacto logico). ${overBudget ? "**EXCEDIDO**" : "Dentro de presupuesto."}`);
+md.push(`- Judge calls: ${judgeCalls} de un presupuesto DERIVADO de ${budget} (${artefactos} artefacto(s) logico(s) x ${MAX_JUDGE_CALLS_POR_ARTEFACTO} judge call por artefacto). ${overBudget ? "**EXCEDIDO**" : "Dentro de presupuesto."}`);
+md.push(`- Intenciones cubiertas: ${coveredCount} · degradadas: ${degradationCount} · no cubiertas o ausentes: ${rows.length - coveredCount - degradationCount}.`);
 if (signals.herramientas_ausentes?.length) md.push(`- Herramientas ausentes: ${signals.herramientas_ausentes.join(", ")}.`);
-md.push(`- Intenciones degradadas: ${degradationCount}.`);
 md.push(`- Huecos declarados: ${huecos.length}.`);
 md.push("");
 if (huecos.length) {
@@ -116,7 +163,11 @@ if (huecos.length) {
   for (const h of huecos) md.push(`- ${h}`);
   md.push("");
 }
-md.push(overBudget || huecos.some((h) => h.includes("SIN MOTIVO")) ? "**La ronda NO cierra.**" : "**La ronda cierra** si no hay huecos sin motivo y el presupuesto de la capa juzgada se respeta.");
+md.push(
+  noCierra
+    ? "**La ronda NO cierra.**"
+    : "**La ronda cierra** si no hay huecos sin motivo y el presupuesto de la capa juzgada se respeta."
+);
 
 const out = arg("--out");
 if (out) {
@@ -125,4 +176,4 @@ if (out) {
 } else {
   console.log(md.join("\n"));
 }
-process.exit(overBudget ? 1 : 0);
+process.exit(noCierra ? 1 : 0);

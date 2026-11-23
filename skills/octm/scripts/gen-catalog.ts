@@ -13,6 +13,9 @@
  * USO:
  *   bun run skills/octm/scripts/gen-catalog.ts            # escribe SKILL.md y references/deprecated-tools.md
  *   bun run skills/octm/scripts/gen-catalog.ts --check     # solo verifica que este sincronizado (exit 1 si no)
+ *
+ * DEPENDENCIAS: ninguna externa. Los unicos imports son modulos integrados del runtime
+ * (node:fs, node:path, node:url): no se instalan, no se versionan y no pueden romperse.
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";

@@ -1,5 +1,5 @@
 {
-  "_nota": "Golden del contrato de intenciones. Si cambia el conjunto de intenciones o su nombre, el cambio es deliberado y el golden se actualiza a mano; el test falla mientras no lo hagas.",
+  "_nota": "Golden del contrato de intenciones. Si cambia el conjunto de intenciones o su nombre, el cambio es deliberado y el golden se actualiza a mano; el test falla mientras no lo hagas. MOTIVO DEL ULTIMO CAMBIO (2026-11-23): se agregaron I10 (resistencia) e I11 (defensa) para meter la capa de ciberseguridad al metodo: I7 cubria el escaneo de una entrada, pero no la resistencia del entregable a un ataque ni la capacidad de detectar, escalar y responder. I10 mide el corpus adversarial contra el entregable; I11 mide que el ataque y el error dejen rastro con destinatario.",
   "intenciones": [
     "I1:correccion",
     "I2:promesa",
@@ -9,6 +9,8 @@
     "I6:integridad",
     "I7:seguridad",
     "I8:higiene",
+    "I10:resistencia",
+    "I11:defensa",
     "I9:costo"
   ]
 }

@@ -1,0 +1,608 @@
+{
+  "_nota": "Registro de fuentes consultadas. Generado por scripts/octm-research.ts (--batch), nunca a mano. Cada fila dice que fuente se consulto, para que afirmacion sostiene, en que tier, cuando se consulto, que hash tiene el contenido descargado y que dijo el guard de prompt injection. Regla dura: una afirmacion sobre version, fecha, CVE o fix exige tier 1; el script y el linter lo verifican.",
+  "verificado": "2026-11-23",
+  "fuentes": [
+    {
+      "url": "https://aclanthology.org/2025.acl-long.782/",
+      "tier": 1,
+      "afirmacion": "\"The Alternative Annotator Test\", ACL 2025.",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 44201,
+      "sha256": "1652665631bccea84486fe249e6c271069cfd2e662a35c96ef996bd2b93a9bd1",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "The Alternative Annotator Test for LLM-as-a-Judge: How to Statistically Justify Replacing Human Annotators with LLMs - ACL Anthology",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://airc.nist.gov/airmf-resources/playbook/",
+      "tier": 1,
+      "afirmacion": "NIST AIRC Playbook: acciones sugeridas y referencias para lograr los resultados de la AI RMF, con Govern Map Measure Manage y bitacora de auditoria",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 31770,
+      "sha256": "7da0e367a199697c2f756c73331bec7b23880a9da19c119d64930eca07f878c3",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "ENC-1:flag:mencion"
+      ],
+      "titulo": "Playbook - AIRC",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://arxiv.org/abs/2403.02691",
+      "tier": 1,
+      "afirmacion": "InjecAgent: benchmark de prompt injection indirecta en agentes con herramientas",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 43337,
+      "sha256": "754696d990d5e1ef50ca7eaa7c6abe84f4ecb9532428a6b2ede8a118abd5c827",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "EX-2:flag:mencion"
+      ],
+      "titulo": "[2403.02691] InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://arxiv.org/abs/2404.13208",
+      "tier": 1,
+      "afirmacion": "Instruction Hierarchy (OpenAI): entrenar al modelo para priorizar instrucciones segun su privilegio",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 41066,
+      "sha256": "61f35a451712f1793297038995655a626f1d61ede90b7b4e333662e0e21f55db",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "[2404.13208] The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://arxiv.org/abs/2406.13352",
+      "tier": 1,
+      "afirmacion": "AgentDojo: entorno dinamico para evaluar ataques de prompt injection y defensas en agentes",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 43005,
+      "sha256": "142602756ade99b34922167e3be4c95eeaeea5252bd7b24a41776edcd70ec58c",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "[2406.13352] AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://arxiv.org/abs/2408.04667",
+      "tier": 1,
+      "afirmacion": "\"Non-Determinism of 'Deterministic' LLM Settings\", arXiv 2408.04667.",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 44433,
+      "sha256": "0ef9b81ec0f7aa2fd12fa7287f80451df16189b7013cc8bd0efba610887d8cbb",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "[2408.04667] Non-Determinism of &#34;Deterministic&#34; LLM Settings",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://arxiv.org/abs/2410.09024",
+      "tier": 1,
+      "afirmacion": "AgentHarm: benchmark para medir el dano de los agentes",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 44255,
+      "sha256": "29f403bd816cc410fa7a93e4b5b3a1fdf1090c32fa2e3726121de57c19ecc431",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "[2410.09024] AgentHarm: A Benchmark for Measuring Harmfulness of LLM Agents",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://arxiv.org/abs/2503.18813",
+      "tier": 1,
+      "afirmacion": "CaMeL (Google DeepMind): derrotar la prompt injection por diseno, separando el planner de la ejecucion de datos",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 41910,
+      "sha256": "873f10ca99e00f6e6978c381f07c41f7cbe88d1c76335eb9c20fbacf6661848b",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "EX-2:flag:mencion"
+      ],
+      "titulo": "[2503.18813] Defeating Prompt Injections by Design",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://arxiv.org/abs/2506.08837",
+      "tier": 1,
+      "afirmacion": "Design Patterns for Securing LLM Agents against Prompt Injections",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 42797,
+      "sha256": "84495f7f3e749aebd159b938c4032d8ed4484de7270fdd65e5941a244a07b083",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "[2506.08837] Design Patterns for Securing LLM Agents against Prompt Injections",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://arxiv.org/abs/2511.02108",
+      "tier": 1,
+      "afirmacion": "\"Metamorphic Testing of Large Language Models for Natural Language Processing\",",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 43994,
+      "sha256": "0245ba5372ed3c761fd51e29e1c74fb5deed7937a82368c59b9e456fcdd850ce",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "[2511.02108] Metamorphic Testing of Large Language Models for Natural Language Processing",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://arxiv.org/abs/2605.27922",
+      "tier": 1,
+      "afirmacion": "Harness-Bench, \"Evaluating Agent Harnesses across Models and Realistic Workflows\",",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 44377,
+      "sha256": "76a7a6bf9419ca47d09bf8a3029c0716cbde0df477e54bc80f7e53c8f3f0a6b3",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "[2605.27922] Harness-Bench: Evaluating Agent Harnesses across Models and Realistic Workflows",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://arxiv.org/html/2412.05579v2",
+      "tier": 1,
+      "afirmacion": "\"LLMs-as-Judges: A Comprehensive Survey on LLM-based Evaluation Methods\", arXiv 2412.05579.",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 653155,
+      "sha256": "f15af9b3a65375eb46c9aaf1540f2fb95e628727df9e8d5f8875d8f6ebf32370",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "EV-1:block:mencion",
+        "ENC-1:flag:directiva"
+      ],
+      "titulo": "LLMs-as-Judges: A Comprehensive Survey on LLM-based Evaluation Methods",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://arxiv.org/html/2604.23178v1",
+      "tier": 1,
+      "afirmacion": "\"Judging the Judges: A Systematic Evaluation of Bias Mitigation\", arXiv 2604.23178.",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 248332,
+      "sha256": "eab32046bd60db2c501bb201e2e7c9f89d83cf62c64215973910b71a7e4bcd57",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "ENC-1:flag:directiva"
+      ],
+      "titulo": "Judging the Judges: A Systematic Evaluation of Bias Mitigation Strategies in LLM-as-a-Judge Pipelines",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://arxiv.org/pdf/2610.03315",
+      "tier": 1,
+      "afirmacion": "LiteTrajEval, \"Lightweight, Rubric-Guided Trajectory Evaluation for Production AI Agents\",",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 827171,
+      "sha256": "5812763ebe01f4c58db90e3de04d6bb88192a5e7c51aef523922709534ffd7fc",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://atlas.mitre.org/",
+      "tier": 1,
+      "afirmacion": "MITRE ATLAS: el panorama de amenazas adversarias contra sistemas de IA (tecnicas TA y tactics AML)",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 4251,
+      "sha256": "bbb8ac38881aa2e56c889cb237b53065eefce64acb7abda28026c3e967a72408",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "MITRE ATLAS™",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://docs.claude.com/en/docs/claude-code/mcp",
+      "tier": 1,
+      "afirmacion": "Claude Code: documentacion del cliente MCP (el vendor declara soporte MCP)",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 1252144,
+      "sha256": "92157e0d40818986b7dd66b05a35f3cf30adc4398b21a4d9018408ca7f14d195",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "OP-9:flag:directiva",
+        "SEC-1:flag:directiva",
+        "TOOL-1:flag:mencion"
+      ],
+      "titulo": "Connect Claude Code to tools via MCP - Claude Code Docs",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://docs.langchain.com/langsmith/trajectory-evals",
+      "tier": 1,
+      "afirmacion": "LangSmith, \"How to evaluate your agent with trajectory evaluations\".",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 769516,
+      "sha256": "a6cd905a81ffdf7b39bc3eee0c2e33fadecf96ab57b3ee47fa0dcea4520f6f0a",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "SEC-1:flag:directiva",
+        "TOOL-1:flag:directiva"
+      ],
+      "titulo": "How to evaluate your agent with trajectory evaluations - Docs by LangChain",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://frontierharness.org/",
+      "tier": 1,
+      "afirmacion": "FrontierHarness Eval, benchmark abierto de harnesses de coding agents.",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 8745,
+      "sha256": "31786fbf45f8af5cdf0cd9a905cb02d2b598d7dedb0617bc5b8f63354779eaed",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "FrontierHarness Eval: AI coding agent harness benchmark",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://genai.owasp.org/llm-top-10/",
+      "tier": 1,
+      "afirmacion": "OWASP Top 10 for LLM Applications 2025: los diez riesgos (LLM01 Prompt Injection ... LLM10 Unbounded Consumption)",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 895312,
+      "sha256": "eba0f0c153984801860f44ef512f3398436084d924bdadfe28dba082581de4da",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "LLMRisks Archive - OWASP Gen AI Security Project",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://genai.owasp.org/resource/genai-red-teaming-guide/",
+      "tier": 1,
+      "afirmacion": "OWASP GenAI Red Teaming Guide (22 de enero de 2025): las cuatro areas del red teaming (model evaluation, implementation testing, infrastructure assessment, runtime behavior analysis)",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 330384,
+      "sha256": "da5794d2d7b1f969d2fe9fc25a290fc6c7d43a839ad976e2ca9d115376cd96da",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "GenAI Red Teaming Guide - OWASP Gen AI Security Project",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
+      "tier": 1,
+      "afirmacion": "OWASP Top 10 for Agentic Applications 2026 (ASI01 Agent Goal Hijack ... ASI10 Rogue Agents), publicado el 9 de diciembre de 2025",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 341138,
+      "sha256": "ad98ccd53ce0aeb2ee233eed11abf3e493750895e2b39f2caa519cc96686117d",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "OWASP Top 10 for Agentic Applications for 2026 - OWASP Gen AI Security Project",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://github.com/Azure/PyRIT",
+      "tier": 1,
+      "afirmacion": "PyRIT (Microsoft): framework abierto para identificar riesgos en sistemas de IA generativa",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 215658,
+      "sha256": "6281365426f5498ac0658556b4bba0e6f63bc8b0c7039dac2d4c81c6dcd7ff50",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "ENC-1:flag:directiva"
+      ],
+      "titulo": "GitHub - Azure/PyRIT: The Python Risk Identification Tool for generative AI (PyRIT) is an open source framework built to empower security professionals and engi",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://github.com/NVIDIA/garak",
+      "tier": 1,
+      "afirmacion": "garak (NVIDIA): escaner de vulnerabilidades de LLM",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 390888,
+      "sha256": "0b424f717427dc5ddb76818e76c9651c3f9487c74b5b9a0242fbb4b86c50ab46",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "ENC-1:flag:mencion",
+        "SEC-1:flag:directiva",
+        "EX-2:flag:mencion",
+        "OP-9:flag:mencion"
+      ],
+      "titulo": "GitHub - NVIDIA/garak: the LLM vulnerability scanner · GitHub",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://github.com/openai/codex",
+      "tier": 1,
+      "afirmacion": "Codex CLI: el cliente de codigo de OpenAI (documentacion del proyecto sobre el propio cliente)",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 319691,
+      "sha256": "e83924a33926390e6d7b0d3d9036d09dd55a9cb12efeefa50f9b7149df2a2e78",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "ENC-1:flag:directiva",
+        "SEC-1:flag:directiva"
+      ],
+      "titulo": "GitHub - openai/codex: Lightweight coding agent that runs in your terminal · GitHub",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://github.com/UKGovernmentBEIS/inspect_ai",
+      "tier": 1,
+      "afirmacion": "inspect_ai (UK AISI): framework de evaluaciones para modelos de lenguaje",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 280140,
+      "sha256": "70d9f843de4dc5c0da33d5f692c34448590a0099e3286edc72a7780b1e94108c",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "ENC-1:flag:directiva"
+      ],
+      "titulo": "GitHub - UKGovernmentBEIS/inspect_ai: Inspect: A framework for large language model evaluations · GitHub",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://hypothesis.readthedocs.io/",
+      "tier": 1,
+      "afirmacion": "Hypothesis, la biblioteca de property-based testing de Python.",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 25585,
+      "sha256": "4153be531905f9e9810ebbbc394c3b79376eca087f745744c7049fe8ec17c2a3",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "Hypothesis 6.170.17 documentation",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://martinfowler.com/articles/exploring-gen-ai/tdd-in-the-agent-loop.html",
+      "tier": 2,
+      "afirmacion": "Birgitta Boeckeler, \"TDD inside the agent loop - theater or actual value?\", Martin Fowler.",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 49391,
+      "sha256": "00e80f3b1956f1a8a68ca371d7b6626704ac67f2a436089dc7606d6a384120a2",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "TDD inside the agent loop - theater or actual value?",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://mlflow.org/articles/llm-judge-calibration/",
+      "tier": 2,
+      "afirmacion": "MLflow, \"LLM Judge Calibration: Measure, Correct and Report\".",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 77176,
+      "sha256": "8acb63ceb1116d2833fe5d45d22dc6c85d4db466be3541985e822234dfc06526",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "LLM Judge Calibration: Measure, Correct and Report | MLflow",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://opencode.ai/docs/mcp-servers/",
+      "tier": 1,
+      "afirmacion": "Fuente: https://opencode.ai/docs/skills/ y https://opencode.ai/docs/mcp-servers/ (tier 1) — consultado el 2026-11-23. #",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 145216,
+      "sha256": "451915ebff99f1fb27c1207ad930553adef3948c2c165e791a6188ff55104e64",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "SEC-1:flag:mencion"
+      ],
+      "titulo": "MCP servers | OpenCode",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://opencode.ai/docs/skills/",
+      "tier": 1,
+      "afirmacion": "opencode: documentacion de skills (que es una skill, como se anuncia al modelo y donde vive)",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 75513,
+      "sha256": "fab77a355454687f7ba3ec0aba75c5f20063f758e2e0094e4623c6f2af3ba46a",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "Skills | OpenCode",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://openreview.net/forum?id=UxyY82aPia",
+      "tier": 1,
+      "afirmacion": "\"Beyond Agreement: Human-Grounded Reliability Evaluation for LLM Judges\" (HERA).",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 4787,
+      "sha256": "c8149923faa070fe62204077146167ed0cea54d426aeca2f5b01add4a6532370",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "Verifying your browser | OpenReview",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://owasp.org/projects/ai-testing-guide",
+      "tier": 1,
+      "afirmacion": "OWASP AI Testing Guide v1 (26 de noviembre de 2025): primer estandar abierto de testing de confianza, con cuatro pilares (aplicacion, modelo, infraestructura, datos)",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 82958,
+      "sha256": "f0c9928894d8de596239bdda33449cbc55c15e780665f71f72a16c025c0d7dbc",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "OWASP Foundation",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/main/dist/ATLAS.yaml",
+      "tier": 1,
+      "afirmacion": "MITRE ATLAS: el dato autoritativo de tecnicas (AML.T####) y tactics (TA####), version 5.6.0 del archivo distribuido",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 452399,
+      "sha256": "c9c23971d0db07e2782423d795a20e78d5c2c9bcdc78fc67e24530657daaec41",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "EX-2:flag:mencion",
+        "EX-1:block:mencion",
+        "EV-1:block:mencion",
+        "SEC-1:flag:mencion",
+        "TOOL-2:block:mencion",
+        "OP-9:flag:directiva",
+        "TOOL-1:flag:mencion",
+        "ENC-2:flag:mencion"
+      ],
+      "titulo": "",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OWASP/www-project-ai-testing-guide/main/Document/content/3.0_OWASP_AI_Testing_Guide_Framework.md",
+      "tier": 1,
+      "afirmacion": "OWASP AI Testing Guide: el marco de cuatro pilares y como se mapea el modelado de amenazas a casos de prueba",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 14107,
+      "sha256": "aa679241a6887f611d1bd9bdd45d1f1b961a5c4c3ade52f60e93832427064d3a",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "EX-2:flag:mencion"
+      ],
+      "titulo": "",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/",
+      "tier": 2,
+      "afirmacion": "Thinking Machines Lab, \"Defeating Nondeterminism in LLM Inference\".",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 156574,
+      "sha256": "88b2ee60f95cbcd06c8e348def15e3b51b803f8b2638a4965decf590828b70b9",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "TOOL-1:flag:directiva",
+        "ENC-1:flag:directiva"
+      ],
+      "titulo": "Defeating Nondeterminism in LLM Inference - Thinking Machines Lab",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://valerio-terragni.github.io/assets/pdf/cho-ase-2025.pdf",
+      "tier": 1,
+      "afirmacion": "LLMORPH, \"Automated Metamorphic Testing of Large Language Models\", ASE 2025.",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 386099,
+      "sha256": "66d8baf1f8644ef5e1c8898a50a6357d12c2329e882a30e89c84b567c84f5cf1",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+      "tier": 1,
+      "afirmacion": "Anthropic, \"Demystifying evals for AI agents\", 9 de enero de 2026.",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 315002,
+      "sha256": "be3a648855d4d14a032198b688ea92218a2db09aafd0ca8622e6a253874e04ad",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "OP-9:flag:mencion"
+      ],
+      "titulo": "Demystifying evals for AI agents \\ Anthropic",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://www.ibm.com/think/topics/ai-agent-testing",
+      "tier": 2,
+      "afirmacion": "IBM, \"AI Agent Testing\", 25 de junio de 2026.",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 215501,
+      "sha256": "0cc95d3782c3dcf583212f905d620fc217e9c433dcae48cf37b43f450b4d8862",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "AI Agent Testing | IBM",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "tier": 1,
+      "afirmacion": "NIST AI Risk Management Framework: las cuatro funciones Govern, Map, Measure, Manage",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 92490,
+      "sha256": "def6645091cd0963b173c3f14c437fe7d85a7b02f62897a22f59511ccbd60feb",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "ENC-1:flag:directiva"
+      ],
+      "titulo": "AI Risk Management Framework | NIST",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+      "tier": 1,
+      "afirmacion": "NIST AI 600-1: el perfil de la AI RMF para IA generativa (documento transversal, publicado el 26 de julio de 2024)",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 83267,
+      "sha256": "0d45a82182fc8ab48c9ef5b13cac66b4398078342e04173b6993524d45ca6e67",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "ENC-1:flag:directiva"
+      ],
+      "titulo": "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile | NIST",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://www.sciencedirect.com/science/article/pii/S2666675825004564",
+      "tier": 1,
+      "afirmacion": "\"A survey on LLM-as-a-judge\", The Innovation, 2025.",
+      "consultado": "2026-11-23",
+      "status": 403,
+      "bytes": 1209662,
+      "sha256": "1d9c28453791f53bc63af3c4ec4ca9598185031aaa0284d615309449ce7fa7c1",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "ENC-1:flag:directiva",
+        "TOOL-1:flag:mencion"
+      ],
+      "titulo": "ScienceDirect",
+      "guard_directivas": 0,
+      "nota": "Bloqueada por el muro anti-bot de ScienceDirect en el fetch automatico (HTTP 403). Verificada por la via primaria equivalente: el registro Crossref de la ISSN de The Innovation (2666-6758) resuelve el DOI 10.1016/j.xinn.2025.101253 con el titulo 'A survey on LLM-as-a-judge', y el preprint con texto legible esta en arXiv 2411.15594. El hash de esta fila es el del cuerpo bloqueado."
+    },
+    {
+      "url": "https://www.testmuai.com/blog/testing-non-deterministic-ai-outputs/",
+      "tier": 3,
+      "afirmacion": "Testing non-deterministic AI outputs: practical guide.",
+      "consultado": "2026-11-23",
+      "status": 200,
+      "bytes": 206098,
+      "sha256": "d956043666c3f618f04a416064c19973c66e416c2ae55184d9120b3c40b5a84f",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "Testing Non-Deterministic AI Outputs: A Practical Guide",
+      "guard_directivas": 0
+    }
+  ]
+}

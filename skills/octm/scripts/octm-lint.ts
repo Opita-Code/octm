@@ -18,6 +18,12 @@
  *  L12 Palabras pegadas o tokens ajenos (bigramas de consonantes imposibles en espanol).
  *  L13 La matriz de validacion en .md coincide con el dato: misma senal, mismo punto
  *      ciego, mismo criterio de salida y mismos roles en cada intencion.
+ *  L14 El ledger de investigacion cubre toda url citada en los .md, con fecha y hash, y
+ *      ninguna fuente queda bloqueada por el guard sin nota que explique su verificacion.
+ *  L15 El documento de seguridad coincide con el dato de amenazas: mismo criterio de
+ *      salida, mismo guard y mismo estado de cobertura en cada amenaza.
+ *  L16 El corpus adversarial del guard tiene casos que DEBEN bloquearse y casos que NO
+ *      deben, y el guard pasa su propio selfcheck (deteccion y ruido medidos).
  *
  * SALIDA: errores (exit 1) y avisos (exit 0; con --strict tambien fallan los avisos).
  */
@@ -200,6 +206,88 @@ if (existsSync(SKILL_MD)) {
           add("skills/octm/SKILL.md", 1, "error", "L10", `seccion ${server}: el catalogo publicado no coincide con los datos (esperadas ${expected.length})`);
       }
     }
+  }
+}
+
+// ---------------------------------------------------------------- L14 el ledger de investigacion
+const LEDGER = join(SKILL_DIR, "data", "research-ledger.json");
+if (existsSync(LEDGER)) {
+  const ledger = JSON.parse(readFileSync(LEDGER, "utf8")) as { fuentes: Array<{ url: string; consultado: string; sha256: string; status: number; guard: string; nota?: string; afirmacion: string }> };
+  const porUrl = new Map(ledger.fuentes.map((f) => [f.url, f]));
+  const citados = new Set<string>();
+  for (const f of walk(REPO).filter((x) => extname(x) === ".md")) {
+    const raw = readFileSync(f, "utf8");
+    for (const m of raw.matchAll(/https?:\/\/[^\s)"'<>]+/g)) citados.add(m[0]);
+  }
+  for (const url of citados) {
+    if (url.includes("localhost") || url.includes("127.0.0.1")) continue;
+    const fila = porUrl.get(url);
+    const where = `skills/octm/data/research-ledger.json`;
+    if (!fila) {
+      add(where, 1, "error", "L14", `url citada en los .md sin fila en el ledger de investigacion: ${url}`);
+      continue;
+    }
+    if (!fila.consultado) add(where, 1, "error", "L14", `fuente sin fecha de consulta: ${url}`);
+    if (!fila.sha256) add(where, 1, "error", "L14", `fuente sin hash del contenido descargado: ${url}`);
+    if (!fila.afirmacion?.trim()) add(where, 1, "error", "L14", `fuente sin la afirmacion que sostiene: ${url}`);
+    if (fila.guard === "bloqueado") add(where, 1, "error", "L14", `fuente bloqueada por el guard: ${url}`);
+    if ([403, 429, 503].includes(fila.status) && !fila.nota?.trim())
+      add(where, 1, "error", "L14", `fuente bloqueada por el vendor (status ${fila.status}) sin nota que explique como se verifico: ${url}`);
+  }
+  for (const f of ledger.fuentes) {
+    if (f.status !== 200 && ![403, 429, 503].includes(f.status))
+      add("skills/octm/data/research-ledger.json", 1, "error", "L14", `fuente consultada con status ${f.status}: ${f.url}`);
+  }
+} else {
+  add("skills/octm/data/research-ledger.json", 1, "error", "L14", "falta el ledger de investigacion");
+}
+
+// ---------------------------------------------------------------- L15 el documento de seguridad coincide con el dato
+const BASELINE = join(SKILL_DIR, "data", "security-baseline.json");
+const SECURITY_MD = join(SKILL_DIR, "references", "security.md");
+if (existsSync(BASELINE)) {
+  if (!existsSync(SECURITY_MD)) {
+    add("skills/octm/references/security.md", 1, "error", "L15", "falta el documento de seguridad");
+  } else {
+    const base = JSON.parse(readFileSync(BASELINE, "utf8")) as {
+      amenazas: Array<{ id: string; nombre: string; criterio_salida: string; guard: string; cubierta: boolean; intencion: string }>;
+    };
+    const md = readFileSync(SECURITY_MD, "utf8");
+    for (const a of base.amenazas) {
+      const partes = md.split(`## ${a.id} — `);
+      if (partes.length < 2) {
+        add("skills/octm/references/security.md", 1, "error", "L15", `el documento de seguridad no tiene la seccion ${a.id}`);
+        continue;
+      }
+      const sec = partes[1].split(/\n## /)[0];
+      if (!sec.includes(a.nombre)) add("skills/octm/references/security.md", 1, "error", "L15", `amenaza ${a.id}: el nombre del .md no coincide con el dato`);
+      if (!sec.includes(a.criterio_salida)) add("skills/octm/references/security.md", 1, "error", "L15", `amenaza ${a.id}: el criterio de salida del .md no coincide con el dato`);
+      if (!sec.includes(a.guard)) add("skills/octm/references/security.md", 1, "error", "L15", `amenaza ${a.id}: el guard declarado no coincide con el dato`);
+      const diceCubierta = /\b(cubierta|no cubierta)\b/i.test(sec);
+      if (diceCubierta && !sec.includes(a.cubierta ? "CUBIERTA" : "NO CUBIERTA"))
+        add("skills/octm/references/security.md", 1, "error", "L15", `amenaza ${a.id}: el estado de cobertura del .md no coincide con el dato`);
+      if (!sec.includes(`\`${a.intencion}\``))
+        add("skills/octm/references/security.md", 1, "error", "L15", `amenaza ${a.id}: falta la intencion ${a.intencion}`);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- L16 el guard pasa su propio corpus adversarial
+const CORPUS = join(SKILL_DIR, "data", "adversarial-corpus.json");
+if (!existsSync(CORPUS)) {
+  add("skills/octm/data/adversarial-corpus.json", 1, "error", "L16", "falta el corpus adversarial del guard");
+} else {
+  const corpus = JSON.parse(readFileSync(CORPUS, "utf8")) as { casos: Array<{ id: string; esperado: string; texto: string }> };
+  const bloqueantes = corpus.casos.filter((c) => c.esperado === "bloquear");
+  const noBloqueantes = corpus.casos.filter((c) => c.esperado !== "bloquear");
+  if (!bloqueantes.length) add("skills/octm/data/adversarial-corpus.json", 1, "error", "L16", "el corpus no tiene ningun caso que deba bloquearse: el guard no esta probado");
+  if (!noBloqueantes.length)
+    add("skills/octm/data/adversarial-corpus.json", 1, "error", "L16", "el corpus no tiene ningun caso que NO deba bloquearse: un guard que bloquea todo pasa el examen");
+  const ids = new Set<string>();
+  for (const c of corpus.casos) {
+    if (ids.has(c.id)) add("skills/octm/data/adversarial-corpus.json", 1, "error", "L16", `id de caso repetido: ${c.id}`);
+    ids.add(c.id);
+    if (!c.texto?.trim()) add("skills/octm/data/adversarial-corpus.json", 1, "error", "L16", `caso ${c.id} sin texto`);
   }
 }
 

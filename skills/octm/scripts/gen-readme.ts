@@ -168,6 +168,7 @@ const I18N = {
       "judge-calibration.md": "cómo se calibra un juez antes de confiarle una decisión",
       "judge-fit.md": "el contrato con el juez: las reglas R0 a R5 y las convenciones de escritura",
       "deprecated-tools.md": "las tools deprecadas, congeladas y retiradas, con su estado",
+      "presentation.md": "el banner ASCII del README y las tres reglas que lo sostienen, con sus fuentes",
     },
   },
   en: {
@@ -211,6 +212,7 @@ const I18N = {
       "judge-calibration.md": "how to calibrate a judge before trusting it with a decision",
       "judge-fit.md": "the contract with the judge: rules R0 to R5 and the writing conventions",
       "deprecated-tools.md": "the deprecated, frozen and retired tools, with their state",
+      "presentation.md": "the README's ASCII banner and the three rules that hold it, with their sources",
     },
   },
 } as const;

@@ -271,6 +271,7 @@ octm/
 │     │  ├─ judge-calibration.md       Calibrar un juez antes de confiarle una decision
 │     │  ├─ judge-fit.md               Arquitectura apta para el juez
 │     │  ├─ pipeline.md                Pipeline: las siete fases
+│     │  ├─ presentation.md            Presentacion: el banner y las reglas que lo sostienen
 │     │  ├─ security.md                Capa de ciberseguridad
 │     │  ├─ sota.md                    Estado del arte del testing con LLMs
 │     │  └─ validation-matrix.md       Matriz de validacion
@@ -305,6 +306,7 @@ La documentación de la skill está en español y es lo que el agente carga:
 - [`skills/octm/references/judge-calibration.md`](skills/octm/references/judge-calibration.md) — cómo se calibra un juez antes de confiarle una decisión
 - [`skills/octm/references/judge-fit.md`](skills/octm/references/judge-fit.md) — el contrato con el juez: las reglas R0 a R5 y las convenciones de escritura
 - [`skills/octm/references/pipeline.md`](skills/octm/references/pipeline.md) — las siete fases, con su criterio de salida y su trampa
+- [`skills/octm/references/presentation.md`](skills/octm/references/presentation.md) — el banner ASCII del README y las tres reglas que lo sostienen, con sus fuentes
 - [`skills/octm/references/security.md`](skills/octm/references/security.md) — la capa de ciberseguridad: el guard, el modelo de amenazas y su cobertura declarada
 - [`skills/octm/references/sota.md`](skills/octm/references/sota.md) — el estado del arte, con fuentes de primer nivel y fecha
 - [`skills/octm/references/validation-matrix.md`](skills/octm/references/validation-matrix.md) — la matriz completa: cada intención con su señal, su punto ciego, su criterio de salida y sus fuentes
@@ -539,6 +541,7 @@ octm/
 │     │  ├─ judge-calibration.md       Calibrar un juez antes de confiarle una decision
 │     │  ├─ judge-fit.md               Arquitectura apta para el juez
 │     │  ├─ pipeline.md                Pipeline: las siete fases
+│     │  ├─ presentation.md            Presentacion: el banner y las reglas que lo sostienen
 │     │  ├─ security.md                Capa de ciberseguridad
 │     │  ├─ sota.md                    Estado del arte del testing con LLMs
 │     │  └─ validation-matrix.md       Matriz de validacion
@@ -573,6 +576,7 @@ The reference documents are written in Spanish; this is what the agent loads:
 - [`skills/octm/references/judge-calibration.md`](skills/octm/references/judge-calibration.md) — how to calibrate a judge before trusting it with a decision
 - [`skills/octm/references/judge-fit.md`](skills/octm/references/judge-fit.md) — the contract with the judge: rules R0 to R5 and the writing conventions
 - [`skills/octm/references/pipeline.md`](skills/octm/references/pipeline.md) — the seven phases, with their exit criteria and their traps
+- [`skills/octm/references/presentation.md`](skills/octm/references/presentation.md) — the README's ASCII banner and the three rules that hold it, with their sources
 - [`skills/octm/references/security.md`](skills/octm/references/security.md) — the cyber-security layer: the guard, the threat model and its declared coverage
 - [`skills/octm/references/sota.md`](skills/octm/references/sota.md) — the state of the art, with tier-1 sources and dates
 - [`skills/octm/references/validation-matrix.md`](skills/octm/references/validation-matrix.md) — the full matrix: every intent with its signal, its blind spot, its exit criterion and its sources

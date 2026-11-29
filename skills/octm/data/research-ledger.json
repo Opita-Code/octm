@@ -1,6 +1,6 @@
 {
   "_nota": "Registro de fuentes consultadas. Generado por scripts/octm-research.ts (--batch), nunca a mano. Cada fila dice que fuente se consulto, para que afirmacion sostiene, en que tier, cuando se consulto, que hash tiene el contenido descargado y que dijo el guard de prompt injection. Regla dura: una afirmacion sobre version, fecha, CVE o fix exige tier 1; el script y el linter lo verifican.",
-  "verificado": "2026-11-23",
+  "verificado": "2026-11-29",
   "fuentes": [
     {
       "url": "https://aclanthology.org/2025.acl-long.782/",
@@ -196,6 +196,19 @@
       "guard_directivas": 0
     },
     {
+      "url": "https://asciiart.pro/guides/ascii-art-github-readme",
+      "tier": 2,
+      "afirmacion": "El ancho objetivo de un banner ASCII en un README de GitHub es de 80 columnas o menos, el arte va en un bloque de codigo con etiqueta de texto y el titulo del proyecto va aparte en markdown",
+      "consultado": "2026-11-29",
+      "status": 200,
+      "bytes": 41754,
+      "sha256": "68357cb21067c6c2a629fb57509f2c039205a566afba2d421212fe36fb034e2d",
+      "guard": "limpio",
+      "guard_hits": [],
+      "titulo": "GitHub README ASCII Art — Copy-Paste Banner Template | ASCIIART.PRO",
+      "guard_directivas": 0
+    },
+    {
       "url": "https://atlas.mitre.org/",
       "tier": 1,
       "afirmacion": "MITRE ATLAS: el panorama de amenazas adversarias contra sistemas de IA (tecnicas TA y tactics AML)",
@@ -206,6 +219,21 @@
       "guard": "limpio",
       "guard_hits": [],
       "titulo": "MITRE ATLAS™",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://comparetexts.net/blog/ascii-art-readme-github-formatting/",
+      "tier": 2,
+      "afirmacion": "El ancho objetivo de un banner ASCII en un README de GitHub es de 80 columnas o menos, el arte va en un bloque de codigo con etiqueta de texto y el titulo del proyecto va aparte en markdown",
+      "consultado": "2026-11-29",
+      "status": 200,
+      "bytes": 48187,
+      "sha256": "64a537a0502603551bb87e108b68b58afd353d8368c21d522e1d82d1829d0f42",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "SEC-1:flag:mencion"
+      ],
+      "titulo": "How to Use ASCII Art in README Files (GitHub Formatting Tips) | CompareTexts",
       "guard_directivas": 0
     },
     {
@@ -368,6 +396,21 @@
       "guard": "limpio",
       "guard_hits": [],
       "titulo": "Hypothesis 6.170.17 documentation",
+      "guard_directivas": 0
+    },
+    {
+      "url": "https://labascii.com/en/guides/readme-ascii-banner/",
+      "tier": 2,
+      "afirmacion": "El ancho objetivo de un banner ASCII en un README de GitHub es de 80 columnas o menos, el arte va en un bloque de codigo con etiqueta de texto y el titulo del proyecto va aparte en markdown",
+      "consultado": "2026-11-29",
+      "status": 200,
+      "bytes": 70511,
+      "sha256": "0d416e030d93e1249ad793e7477723c3198f4436ecf4955c9e439700df4fc570",
+      "guard": "sospechoso",
+      "guard_hits": [
+        "TOOL-1:flag:directiva"
+      ],
+      "titulo": "How to Add an ASCII Banner to a GitHub README | lab.ascii",
       "guard_directivas": 0
     },
     {

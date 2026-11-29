@@ -1,0 +1,51 @@
+██████╗  ██████╗████████╗███╗   ███╗
+██╔═══██╗██╔════╝╚══██╔══╝████╗ ████║
+██║   ██║██║        ██║   ██╔████╔██║
+██║   ██║██║        ██║   ██║╚██╔╝██║
+╚██████╔╝╚██████╗   ██║   ██║ ╚═╝ ██║
+ ╚═════╝  ╚═════╝   ╚═╝   ╚═╝     ╚═╝
+
+             O P I T A   C O D E
+              T E S T I N G
+                 M E S T H O D
+
+┌──────────────────────────────────────────────────────────────────┐
+│                                                                  │
+│       METODOLOGÍA DE TESTING PARA CÓDIGO GENERADO POR IA         │
+│                                                                  │
+│       Testing methodology for LLM-generated code                 │
+│       and autonomous AI agents.                                  │
+│                                                                  │
+├──────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│   [ 11 ] INTENCIONES                                             │
+│   [ 07 ] FASES DEL PIPELINE                                      │
+│   [ 02 ] CAPAS NO SUSTITUIBLES                                   │
+│   [ 00 ] DEPENDENCIAS                                            │
+│                                                                  │
+├──────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│   INPUT                                                          │
+│     │                                                            │
+│     ▼                                                            │
+│   LLM / AI AGENT                                                 │
+│     │                                                            │
+│     ▼                                                            │
+│   ┌──────────────────────────────┐                               │
+│   │     OPITA TESTING ENGINE     │                               │
+│   └──────────────────────────────┘                               │
+│     │                                                            │
+│     ▼                                                            │
+│   7-PHASE VALIDATION PIPELINE                                    │
+│     │                                                            │
+│     ▼                                                            │
+│   2 NON-SUBSTITUTABLE TESTING LAYERS                             │
+│     │                                                            │
+│     ▼                                                            │
+│   VERIFIED CODE                                                  │
+│                                                                  │
+├──────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│   ZERO DEPENDENCIES  ·  DETERMINISTIC APPROACH  ·  AI-READY      │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘

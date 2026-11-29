@@ -177,6 +177,27 @@ describe("OCTM — autovalidacion del metodo", () => {
     expect(cuenta(es)).toBe(cuenta(en));
   });
 
+  test("el banner del README es texto plano con la caja cuadrada y el ancho del SOTA", () => {
+    // El arte ASCII se sostiene en que TODAS las lineas de la caja midan lo mismo: si
+    // una mide un caracter mas, el marco se ve torcido. Y el ancho total tiene que caber
+    // en 80 columnas, que es el maximo que fijan las tres guias de SOTA de los README
+    // con arte ASCII. Sin este test, un espacio de mas en el banner pasaria inadvertido
+    // hasta que alguien lo ve en GitHub.
+    const readme = readFileSync(join(REPO, "README.md"), "utf8");
+    const m = readme.match(/```text\n([\s\S]*?)\n```/);
+    expect(m).not.toBeNull();
+    const lineas = m![1].split("\n");
+    const esMarco = (l: string) => /^[┌┐├┤└┘─]+$/.test(l);
+    const esCaja = (l: string) => !esMarco(l) && /^[│┌├└]/.test(l) && /[│┐┤┘]$/.test(l);
+    const marcos = lineas.filter(esMarco);
+    expect(marcos.length).toBeGreaterThan(0);
+    const ancho = [...marcos[0]].length;
+    expect(ancho).toBeLessThanOrEqual(80);
+    for (const l of marcos) expect([...l].length).toBe(ancho);
+    for (const l of lineas.filter(esCaja)) expect([...l].length).toBe(ancho);
+    expect(lineas.some((l) => l.includes("\t"))).toBe(false);
+  });
+
   test("el README no afirma un estado del repositorio que ya no es", () => {
     // Regresion de un defecto real: el README decía que el repositorio era privado y
     // que no tenia remoto configurado, cuando ya era publico. El README se genera, pero

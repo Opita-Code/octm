@@ -295,10 +295,14 @@ octm/
 │        ├─ octm-lint-texto.ts         el escaneo de texto libre del linter.
 │        ├─ octm-lint.ts               el linter del metodo. Sin dependencias, sin red.
 │        ├─ octm-publish.ts            arma los paquetes del judge POR PARTES, mide cada uno contra…
+│        ├─ octm-readme-i18n.ts        las PIEZAS TRADUCIDAS del README: la tabla de las once
+│        ├─ octm-readme-partes.ts      las PIEZAS DEL README que no se traducen: el banner, el
 │        ├─ octm-report.ts             convierte las senales de una ronda en un veredicto de salida…
 │        └─ octm-research.ts           el proceso de investigacion escrito a codigo.
 └─ tests/
-   ├─ octm.test.ts               la autovalidacion del metodo.
+   ├─ octm-readme.test.ts        el README y su ARTE.
+   ├─ octm-seguridad.test.ts     el LINTER, el REPORTE y la CAPA DE SEGURIDAD.
+   ├─ octm.test.ts               los DATOS, el CATALOGO y la HIGIENE del repositorio.
    └─ golden/
       ├─ catalog.golden.json        Golden del catalogo: el numero de tools VIVAS por servidor.
       ├─ intents.golden.json        Golden del contrato de intenciones.
@@ -589,10 +593,14 @@ octm/
 │        ├─ octm-lint-texto.ts         el escaneo de texto libre del linter.
 │        ├─ octm-lint.ts               el linter del metodo. Sin dependencias, sin red.
 │        ├─ octm-publish.ts            arma los paquetes del judge POR PARTES, mide cada uno contra…
+│        ├─ octm-readme-i18n.ts        las PIEZAS TRADUCIDAS del README: la tabla de las once
+│        ├─ octm-readme-partes.ts      las PIEZAS DEL README que no se traducen: el banner, el
 │        ├─ octm-report.ts             convierte las senales de una ronda en un veredicto de salida…
 │        └─ octm-research.ts           el proceso de investigacion escrito a codigo.
 └─ tests/
-   ├─ octm.test.ts               la autovalidacion del metodo.
+   ├─ octm-readme.test.ts        el README y su ARTE.
+   ├─ octm-seguridad.test.ts     el LINTER, el REPORTE y la CAPA DE SEGURIDAD.
+   ├─ octm.test.ts               los DATOS, el CATALOGO y la HIGIENE del repositorio.
    └─ golden/
       ├─ catalog.golden.json        Golden del catalogo: el numero de tools VIVAS por servidor.
       ├─ intents.golden.json        Golden del contrato de intenciones.

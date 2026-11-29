@@ -71,6 +71,15 @@ function revisarArbol(lineas: string[], ini: number): ProblemaAscii[] {
     }
     const ultimo = resto.startsWith("└");
     const trasRama = resto.slice(3);
+    // El nombre va desde la rama hasta el primer espacio. Lo que hay entre el nombre y
+    // la descripcion es la sangria (espacios). La columna de la descripcion es la del
+    // primer caracter que no sea un espacio DESPUES del nombre.
+    //
+    // POR QUE se calcula asi y no con un "primer espacio": una linea SIN descripcion
+    // (un directorio, por ejemplo) no tiene sangria, y el "primer espacio" caeria
+    // dentro de la descripcion de otra linea. Con este calculo, una linea sin
+    // descripcion deja colDesc en null a proposito, y toda linea CON descripcion
+    // aporta su columna a la comprobacion del nivel.
     const corte = trasRama.search(/ /);
     let colDesc: number | null = null;
     if (corte !== -1) {
@@ -106,6 +115,11 @@ function revisarArbol(lineas: string[], ini: number): ProblemaAscii[] {
 
   // (2) la descripcion empieza en la misma columna dentro de cada nivel, y esa columna
   //     avanza 3 por nivel.
+  //
+  //     Solo participan las lineas CON descripcion (las de directorio no la tienen, y su
+  //     colDesc es null a proposito). Si un nivel tiene descripciones en columnas
+  //     distintas, el arbol esta descuadrado; y si el avance entre niveles no es de 3
+  //     columnas, la sangria del arbol no es la de un nivel.
   const porNivel = new Map<number, number[]>();
   for (const n of nodos) {
     if (n.colDesc === null) continue;
@@ -113,6 +127,7 @@ function revisarArbol(lineas: string[], ini: number): ProblemaAscii[] {
     v.push(n.colDesc);
     porNivel.set(n.nivel, v);
   }
+  // Un arbol sin descripciones no es un defecto: no hay columnas que comprobar.
   for (const [nivel, cols] of porNivel) {
     const unicas = [...new Set(cols)];
     if (unicas.length > 1) {

@@ -1,4 +1,4 @@
-# Calibrar un juez antes de confiar en el
+# Calibrar un juez antes de confiarle una decision
 
 Un juez de contrato (rol `juez_de_contrato`) responde una sola pregunta: *¿el artefacto
 cumple la promesa?*. Esa pregunta es pequena, pero la respuesta no es gratis: sale de un

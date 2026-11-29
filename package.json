@@ -1,6 +1,6 @@
 {
   "name": "octm",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "type": "module",
   "description": "Opita Code Testing Method (OCTM): validation matrix, intent-driven pipeline and tooling for testing LLM-driven work with the same rigour the work itself deserves. Includes the cyber-security layer: prompt-injection guard, threat model, red/blue team testing and an auditable research ledger.",
@@ -13,11 +13,12 @@
     "test": "bun test",
     "catalog": "bun run skills/octm/scripts/gen-catalog.ts",
     "security": "bun run skills/octm/scripts/gen-security.ts",
+    "readme": "bun run skills/octm/scripts/gen-readme.ts",
     "guard": "bun run skills/octm/scripts/octm-guard.ts",
     "research": "bun run skills/octm/scripts/octm-research.ts",
     "report": "bun run skills/octm/scripts/octm-report.ts",
     "validate": "bun run lint && bun test",
-    "all": "bun run validate && bun run catalog && bun run security",
+    "all": "bun run catalog && bun run security && bun run readme && bun run validate",
     "aptitud": "bun run skills/octm/scripts/octm-aptitud.ts --plan skills/octm/data/publish-plan.json",
     "publicar": "bun run skills/octm/scripts/octm-publish.ts --plan skills/octm/data/publish-plan.json --out .tmp/octm-publish"
   }

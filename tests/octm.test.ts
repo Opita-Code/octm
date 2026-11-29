@@ -156,6 +156,37 @@ describe("OCTM — autovalidacion del metodo", () => {
     expect(r.stderr.toString()).not.toContain("desincronizado");
   });
 
+  test("el README esta sincronizado con las plantillas y los datos", () => {
+    // El README se genera. Si el README commiteado no es el que produce el generador,
+    // el README esta contando una cosa que el repo no es: que fue exactamente lo que
+    // paso con "Private repository" y con el conteo del selfcheck del guard.
+    const r = Bun.spawnSync(["bun", "run", join(SKILL_DIR, "scripts", "gen-readme.ts"), "--check"]);
+    expect(r.exitCode).toBe(0);
+    expect(r.stderr.toString()).not.toContain("desincronizado");
+  });
+
+  test("el README bilingue tiene las dos versiones con las mismas secciones", () => {
+    // La paridad de los dos idiomas no se comprueba a ojo: se cuenta. Si una version
+    // gana una seccion y la otra no, el README bilingue deja de contar lo mismo en dos
+    // idiomas, que es la forma educada de mentir.
+    const readme = readFileSync(join(REPO, "README.md"), "utf8");
+    const es = readme.split("## Español")[1]?.split("\n## ")[0] ?? "";
+    const en = readme.split("## English")[1] ?? "";
+    const cuenta = (t: string) => [...t.matchAll(/^### /gm)].length;
+    expect(cuenta(es)).toBeGreaterThan(0);
+    expect(cuenta(es)).toBe(cuenta(en));
+  });
+
+  test("el README no afirma un estado del repositorio que ya no es", () => {
+    // Regresion de un defecto real: el README decía que el repositorio era privado y
+    // que no tenia remoto configurado, cuando ya era publico. El README se genera, pero
+    // esta comprobacion sigue valiendo: protege de que alguien reintroduzca la mentira.
+    const readme = readFileSync(join(REPO, "README.md"), "utf8");
+    expect(readme).not.toContain("Private repository");
+    expect(readme).not.toContain("No remote is configured");
+    expect(readme).not.toContain("destined to be open source");
+  });
+
   test("el linter pasa limpio sobre el propio repositorio (el test del test)", () => {
     const r = Bun.spawnSync(["bun", "run", join(SKILL_DIR, "scripts", "octm-lint.ts")]);
     const out = r.stdout.toString() + r.stderr.toString();

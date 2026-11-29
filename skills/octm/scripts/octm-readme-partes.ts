@@ -69,7 +69,9 @@ export function licencia(): string {
 }
 
 export function repo(): string {
-  return `https://github.com/${pkg.name === "octm" ? "nicourrutia98/octm" : pkg.name}`;
+  const url = pkg.repository?.url;
+  if (url) return url.replace(/\.git$/, "");
+  return `https://github.com/${pkg.name}`;
 }
 
 /** Los comandos, desde package.json. */

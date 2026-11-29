@@ -5,6 +5,11 @@
   "type": "module",
   "description": "Opita Code Testing Method (OCTM): validation matrix, intent-driven pipeline and tooling for testing LLM-driven work with the same rigour the work itself deserves. Includes the cyber-security layer: prompt-injection guard, threat model, red/blue team testing and an auditable research ledger.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Opita-Code/octm.git"
+  },
+  "homepage": "https://github.com/Opita-Code/octm",
   "engines": {
     "bun": ">=1.4.0"
   },

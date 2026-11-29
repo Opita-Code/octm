@@ -184,6 +184,20 @@ The skill is loaded from its directory; the contract the agent reads is in
 
 {{COMANDOS}}
 
+To install it in an opencode harness, so that the agent announces it and knows when to use
+it:
+
+```bash
+bun run skills/octm/scripts/install-skill.ts
+```
+
+It creates a link between the skill's directory in this repository and
+`~/.config/opencode/skills/octm/`, and verifies it before calling it done. A link, not a
+copy: the skill is the method, and a frozen copy is the worst possible version of a
+skill, because the agent would apply old rules believing they were the current ones. The
+full procedure, the ID to use and the three checks are in
+`skills/octm/references/installation.md`.
+
 The full flow is: declare the intent and its exit criterion, fix the baseline, run the
 deterministic layer, gather the external evidence, check the artefact against the
 promise, calibrate the judge if the decision is expensive, and close with the durable

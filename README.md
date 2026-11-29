@@ -268,6 +268,7 @@ octm/
 │     ├─ references/
 │     │  ├─ deprecated-tools.md        Tools deprecadas, congeladas y retiradas
 │     │  ├─ harnesses.md               Harnesses: Codex, Claude Code y opencode
+│     │  ├─ installation.md            Instalación: dónde vive la skill y cómo se instala
 │     │  ├─ judge-calibration.md       Calibrar un juez antes de confiarle una decision
 │     │  ├─ judge-fit.md               Arquitectura apta para el juez
 │     │  ├─ pipeline.md                Pipeline: las siete fases
@@ -279,6 +280,7 @@ octm/
 │        ├─ gen-catalog.ts             genera el bloque de catalogo del SKILL.md y el archivo de…
 │        ├─ gen-readme.ts              genera el README.md del repositorio: una sola pagina, dos…
 │        ├─ gen-security.ts            escribe el bloque de amenazas de references/security.md desde…
+│        ├─ install-skill.ts           instala la skill OCTM en el directorio global de skills de…
 │        ├─ judge-fit.ts               MODULO DE APTITUD PARA EL JUEZ.
 │        ├─ octm-aptitud.ts            VERIFICADOR DE LAS REGLAS DE APTITUD PARA EL JUEZ.
 │        ├─ octm-guard.ts              el guard de entradas externas. Sin dependencias, sin red.
@@ -303,6 +305,7 @@ La documentación de la skill está en español y es lo que el agente carga:
 
 - [`skills/octm/references/deprecated-tools.md`](skills/octm/references/deprecated-tools.md) — las tools deprecadas, congeladas y retiradas, con su estado
 - [`skills/octm/references/harnesses.md`](skills/octm/references/harnesses.md) — Codex, Claude Code y opencode: qué da cada uno, y qué está documentado y qué se observó
+- [`skills/octm/references/installation.md`](skills/octm/references/installation.md) — donde vive la skill, como se instala en el harness y como se verifica
 - [`skills/octm/references/judge-calibration.md`](skills/octm/references/judge-calibration.md) — cómo se calibra un juez antes de confiarle una decisión
 - [`skills/octm/references/judge-fit.md`](skills/octm/references/judge-fit.md) — el contrato con el juez: las reglas R0 a R5 y las convenciones de escritura
 - [`skills/octm/references/pipeline.md`](skills/octm/references/pipeline.md) — las siete fases, con su criterio de salida y su trampa
@@ -359,6 +362,21 @@ externas:
 | `bun run all` | `bun run catalog && bun run security && bun run readme && bun run validate` |
 | `bun run aptitud` | `bun run skills/octm/scripts/octm-aptitud.ts --plan skills/octm/data/publish-plan.json` |
 | `bun run publicar` | `bun run skills/octm/scripts/octm-publish.ts --plan skills/octm/data/publish-plan.json --out .tmp/octm-publish` |
+| `bun run install-skill` | `bun run skills/octm/scripts/install-skill.ts` |
+
+Para instalarla en un harness de opencode, de forma que el agente la anuncie y sepa
+cuándo usarla:
+
+```bash
+bun run skills/octm/scripts/install-skill.ts
+```
+
+Crea un enlace entre el directorio de la skill en este repositorio y
+`~/.config/opencode/skills/octm/`, y lo verifica antes de darlo por bueno. Un enlace y
+no una copia: la skill es el método, y una copia congelada es la peor versión posible de
+una skill, porque el agente aplicaría reglas viejas creyendo que son las buenas. El
+procedimiento completo, el ID que hay que usar y las tres comprobaciones están en
+`skills/octm/references/installation.md`.
 
 El flujo completo es: declarar la intención y su criterio de salida, fijar el baseline,
 pasar la capa determinista, reunir la evidencia externa, contrastar el artefacto con la
@@ -366,7 +384,7 @@ promesa, calibrar el juez si la decisión es cara y cerrar con el registro durab
 
 ### 12. Estado
 
-Versión 0.3.3, licencia MIT, repositorio público.
+Versión 0.4.0, licencia MIT, repositorio público.
 
 Todo lo que este repositorio afirma sobre el mundo exterior lleva fuente y fecha. Todo
 lo que afirma sobre la máquina del autor se midió, y se marca como tal. Donde un hecho
@@ -538,6 +556,7 @@ octm/
 │     ├─ references/
 │     │  ├─ deprecated-tools.md        Tools deprecadas, congeladas y retiradas
 │     │  ├─ harnesses.md               Harnesses: Codex, Claude Code y opencode
+│     │  ├─ installation.md            Instalación: dónde vive la skill y cómo se instala
 │     │  ├─ judge-calibration.md       Calibrar un juez antes de confiarle una decision
 │     │  ├─ judge-fit.md               Arquitectura apta para el juez
 │     │  ├─ pipeline.md                Pipeline: las siete fases
@@ -549,6 +568,7 @@ octm/
 │        ├─ gen-catalog.ts             genera el bloque de catalogo del SKILL.md y el archivo de…
 │        ├─ gen-readme.ts              genera el README.md del repositorio: una sola pagina, dos…
 │        ├─ gen-security.ts            escribe el bloque de amenazas de references/security.md desde…
+│        ├─ install-skill.ts           instala la skill OCTM en el directorio global de skills de…
 │        ├─ judge-fit.ts               MODULO DE APTITUD PARA EL JUEZ.
 │        ├─ octm-aptitud.ts            VERIFICADOR DE LAS REGLAS DE APTITUD PARA EL JUEZ.
 │        ├─ octm-guard.ts              el guard de entradas externas. Sin dependencias, sin red.
@@ -573,6 +593,7 @@ The reference documents are written in Spanish; this is what the agent loads:
 
 - [`skills/octm/references/deprecated-tools.md`](skills/octm/references/deprecated-tools.md) — the deprecated, frozen and retired tools, with their state
 - [`skills/octm/references/harnesses.md`](skills/octm/references/harnesses.md) — Codex, Claude Code and opencode: what each one gives you, documented versus observed
+- [`skills/octm/references/installation.md`](skills/octm/references/installation.md) — where the skill lives, how to install it in the harness and how to verify it
 - [`skills/octm/references/judge-calibration.md`](skills/octm/references/judge-calibration.md) — how to calibrate a judge before trusting it with a decision
 - [`skills/octm/references/judge-fit.md`](skills/octm/references/judge-fit.md) — the contract with the judge: rules R0 to R5 and the writing conventions
 - [`skills/octm/references/pipeline.md`](skills/octm/references/pipeline.md) — the seven phases, with their exit criteria and their traps
@@ -627,6 +648,21 @@ The skill is loaded from its directory; the contract the agent reads is in
 | `bun run all` | `bun run catalog && bun run security && bun run readme && bun run validate` |
 | `bun run aptitud` | `bun run skills/octm/scripts/octm-aptitud.ts --plan skills/octm/data/publish-plan.json` |
 | `bun run publicar` | `bun run skills/octm/scripts/octm-publish.ts --plan skills/octm/data/publish-plan.json --out .tmp/octm-publish` |
+| `bun run install-skill` | `bun run skills/octm/scripts/install-skill.ts` |
+
+To install it in an opencode harness, so that the agent announces it and knows when to use
+it:
+
+```bash
+bun run skills/octm/scripts/install-skill.ts
+```
+
+It creates a link between the skill's directory in this repository and
+`~/.config/opencode/skills/octm/`, and verifies it before calling it done. A link, not a
+copy: the skill is the method, and a frozen copy is the worst possible version of a
+skill, because the agent would apply old rules believing they were the current ones. The
+full procedure, the ID to use and the three checks are in
+`skills/octm/references/installation.md`.
 
 The full flow is: declare the intent and its exit criterion, fix the baseline, run the
 deterministic layer, gather the external evidence, check the artefact against the
@@ -635,7 +671,7 @@ record.
 
 ### 12. Status
 
-Version 0.3.3, licence MIT, public repository.
+Version 0.4.0, licence MIT, public repository.
 
 Everything in this repository that states a fact about the outside world carries a source
 and a date. Everything that states a fact about the author's machine was measured, and

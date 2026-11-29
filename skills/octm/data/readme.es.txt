@@ -193,6 +193,20 @@ externas:
 
 {{COMANDOS}}
 
+Para instalarla en un harness de opencode, de forma que el agente la anuncie y sepa
+cuándo usarla:
+
+```bash
+bun run skills/octm/scripts/install-skill.ts
+```
+
+Crea un enlace entre el directorio de la skill en este repositorio y
+`~/.config/opencode/skills/octm/`, y lo verifica antes de darlo por bueno. Un enlace y
+no una copia: la skill es el método, y una copia congelada es la peor versión posible de
+una skill, porque el agente aplicaría reglas viejas creyendo que son las buenas. El
+procedimiento completo, el ID que hay que usar y las tres comprobaciones están en
+`skills/octm/references/installation.md`.
+
 El flujo completo es: declarar la intención y su criterio de salida, fijar el baseline,
 pasar la capa determinista, reunir la evidencia externa, contrastar el artefacto con la
 promesa, calibrar el juez si la decisión es cara y cerrar con el registro durable.

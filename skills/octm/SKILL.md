@@ -331,6 +331,7 @@ bun run skills/octm/scripts/octm-report.ts --plantilla             # esqueleto d
 bun run skills/octm/scripts/octm-report.ts --signals senales.json # veredicto de salida
 bun run skills/octm/scripts/octm-aptitud.ts --plan <plan.json>   # comprueba las reglas de aptitud del juez
 bun run skills/octm/scripts/octm-publish.ts --plan <plan.json> --out <dir> # arma y mide los paquetes
+bun run skills/octm/scripts/install-skill.ts    # instala la skill en el harness (enlace, no copia)
 bun test                                           # la autovalidacion del metodo
 ```
 
@@ -382,3 +383,5 @@ documento de seguridad contra su dato y el corpus adversarial del guard.
   convenciones de escritura (el alcance, las marcas de seccion, el envoltorio de los
   datos) y el procedimiento de publicacion por partes.
 - `references/deprecated-tools.md` — tools retiradas: no se invocan.
+- `references/installation.md` — donde vive la skill, como se instala en el harness y como
+  se verifica.

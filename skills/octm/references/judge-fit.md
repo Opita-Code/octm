@@ -118,31 +118,80 @@ marca como directiva seria abrirle la puerta al payload.
 
 Despues, un judge call por artefacto logico. Nunca por archivo.
 
-## 5. Lo que el juez encontro en esta ronda
+## 5. Lo que el juez encontro
 
-Seis defectos reales, todos en el codigo y ninguno en el formato del artefacto:
+El juez no devuelve una lista de fallos: devuelve un veredicto sobre UNA promesa. Por
+eso sus hallazgos se tienen que clasificar por la raiz, porque cada raiz pide una
+correccion distinta. En la ronda del 2026-11-28 (24 artefactos logicos, 38 judge calls,
+10 veredictos `drift_detected`) los diez drifts se repartieron en cuatro raices.
 
-1. **L14 relajada**: una fuente bloqueada por el guard con nota pasaba. La nota explica
-   como se verifico, no que sea usable: el bloqueo es un error sin excepcion.
-2. **TOOL-2 no se degradaba**: la forma general era `block`, asi que un comando
-   incrustado sin destino se bloqueaba igual. Ahora la forma general es `flag` y la
-   restrictiva, que exige el destino, es la que eleva a `block`.
-3. **SEC-2 mentia con el modelo de datos**: era un PATRON con `re: DESTINO`, y un
-   patron no puede exigir tres condiciones a la vez. Ahora hay un tipo `Composicion`
-   aparte, con su funcion y su catalogo.
-4. **El linter validaba un campo fantasma**: `rol_refuerzo` no existe en el dato, y la
-   comprobacion del rol principal solo actuaba si el campo estaba presente. Una
-   comprobacion de un campo opcional no reemplaza a la de un campo obligatorio.
+### 5.1 Defectos del CODIGO (siete)
+
+El codigo decia una cosa y hacia otra. Todos se corrigieron y todos tienen su prueba
+en la suite:
+
+1. **El selfcheck no exigia que el corpus tuviera los dos lados**: con un corpus vacio
+   la deteccion sale 1 y el examen no miraria un solo caso, y con solo casos positivos
+   un guard que bloquea todo pasaria el examen. Ahora es un fallo explicito.
+2. **R4 no cubria las piezas por fragmento**: la comprobacion de sintaxis solo miraba
+   las piezas de archivo completo y de patrones. Si el archivo fuente no compila,
+   ninguna particion suya es juzgable.
+3. **R1 no reconocia los ids planos**: `L14`, `I10` e `I11` son tan inequivocos como
+   `SEC-2`, y el verificador no los veia.
+4. **El script de publicacion llevaba una ruta absoluta fija**: una ruta de una maquina
+   concreta en el codigo, que es una regla dura del repositorio y ademas hacia que no
+   sirviera en otra maquina.
 5. **La regla del catalogo solo iba en una direccion**: se recorrian las secciones
    publicadas, asi que un servidor que estaba en el dato y no en el catalogo pasaba
-   inadvertido. Ahora se recorre el dato, y se comprueban las dos direcciones.
-6. **El generador de reporte cerraba rondas incompletas**: una intencion no cubierta
-   con motivo dejo cerrar la ronda. El motivo explica que se perdio; no convierte la
-   perdida en cobertura.
+   inadvertido, que es justo el caso que la regla existe para cazar.
+6. **La autoexclusion de L12 era parcial**: silenciaba la linea del patron, no el
+   archivo, y el ruido del propio linter seguia apareciendo como hallazgo.
+7. **El generador de reporte cerraba rondas incompletas**: una intencion no cubierta
+   con motivo dejaba cerrar. El motivo explica que se perdio; no convierte la perdida
+   en cobertura. Ahora una no cubierta impide el cierre con o sin motivo, y una
+   degradada con motivo cierra DEGRADADA, declarado.
 
-Ademas, el juez no puede leer un artefacto que es un fragmento: le faltan la cabecera, los
-imports y las declaraciones. Esa fue la razon de modularizar el linter en archivos
-auto-contenidos, cada uno con su funcion y sus dependencias.
+### 5.2 Defectos de la PROMESA (cuatro)
+
+El codigo estaba bien y el artefacto estaba bien: lo que estaba mal era que la spec
+prometia al artefacto algo que vive en otra pieza. Son los cuatro casos que la regla
+R1 previene (seccion 3.1), y el mismo error cuatro veces:
+
+1. **P7a1**: la spec pedia a los diez patrones canonicos que implementaran la
+   clasificacion DIRECTIVA/MENCION, que vive en el motor del guard. El juez lo dijo dos
+   veces con el mismo motivo.
+2. **L13**: la spec del nucleo del linter la prometia, y vive en el modulo de seguridad.
+3. **L10**: la spec del artefacto de texto la prometia, y vive en el modulo de datos.
+4. **El mapa de harnesses**: la spec del SKILL.md lo prometia, y vive en su propia
+   referencia.
+
+La correccion de los cuatro es la misma y no toca el codigo: acotar el alcance.
+
+### 5.3 Defectos del ARTEFACTO (dos)
+
+1. **El corpus JSON no formaba parte del paquete**, asi que el juez no podia verificar
+   el requisito principal.
+2. **Un artefacto era un fragmento de un archivo**: le faltan la cabecera, los imports
+   y las declaraciones, y el juez lo dice ("referencia simbolos indefinidos"). Esa
+   fue la razon de modularizar el linter en archivos auto-contenidos, cada uno con su
+   funcion y sus dependencias.
+
+### 5.4 Un defecto del PROCESO (uno)
+
+Un veredicto se emitio contra un paquete anterior a la correccion, porque el paquete no
+se habia regenerado. No era un defecto del codigo ni de la promesa: era publicar sin
+regenerar. El paquete se regenero y se republico.
+
+### 5.5 Lo que quedo de la ronda anterior
+
+La ronda del 2026-11-23 ya habia encontrado cuatro defectos mas, y son la base de
+este documento: **L14 relajada** (una fuente bloqueada por el guard con nota pasaba: el
+motivo explica como se verifico, no que sea usable), **TOOL-2 que no se degradaba** (la
+forma general era `block`, asi que un comando incrustado sin destino se bloqueaba
+igual), **SEC-2 como Patron** (un patron no puede exigir tres condiciones a la vez:
+ahora hay un tipo `Composicion` aparte) y **el linter validando el campo fantasma
+`rol_refuerzo`** (una comprobacion de un campo opcional no reemplaza a la de un campo
+obligatorio).
 
 ## 6. Lo que NO cubre este metodo
 

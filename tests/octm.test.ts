@@ -32,7 +32,11 @@ const skillMd = readFileSync(join(SKILL_DIR, "SKILL.md"), "utf8");
 
 const walk = (dir: string, acc: string[] = []): string[] => {
   for (const e of readdirSync(dir)) {
-    if ([".git", "node_modules", "dist", "coverage"].includes(e)) continue;
+    // .tmp/ y tmp/ quedan fuera: no son parte del repositorio (el .gitignore no los
+    // versiona) y lo que hay dentro son paquetes armados y ficheros temporales de
+    // prueba. El linter ya los excluye de su recorrido; este test recorre lo que se
+    // versiona, y un temporal no puede romper la comprobacion de enlaces del repo.
+    if ([".git", "node_modules", "dist", "coverage", ".tmp", "tmp"].includes(e)) continue;
     const p = join(dir, e);
     if (statSync(p).isDirectory()) walk(p, acc);
     else if (/\.(md|ts|json|toml|yml|yaml)$/.test(e)) acc.push(p);

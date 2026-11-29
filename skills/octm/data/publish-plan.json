@@ -181,23 +181,65 @@
       ]
     },
     {
-      "id": "P5b-suite",
+      "id": "P5b-suite-datos",
       "vibe_case": "C1",
       "archivos": [
         "../tests/octm.test.ts"
       ],
       "alcance": [
-        "el catalogo publicado coincide con los datos, y cada tool viva esta en un unico rol",
+        "el catalogo publicado en el SKILL.md coincide con el dato, y cada tool viva esta en un unico rol",
         "cada intencion tiene senal, punto ciego, criterio de salida y roles validos",
-        "no hay rutas absolutas de la maquina del autor ni secretos, y todos los enlaces markdown resuelven",
-        "el linter pasa limpio sobre el propio repositorio y DETECTA un error cuando se le inyecta uno",
-        "el generador de reporte cierra una ronda completa y NO cierra una ronda incompleta"
+        "no hay rutas absolutas de la maquina del autor ni secretos en el repositorio",
+        "todos los enlaces markdown resuelven en disco",
+        "los goldens de intenciones, roles y catalogo coinciden con los datos actuales"
       ],
-      "spec": "Este artefacto es la SUITE DE AUTOVALIDACION del metodo: el archivo de tests que somete al metodo a su propio estandar. Debe comprobar los invariantes que hacen que el metodo sea creible: el catalogo publicado en el SKILL.md coincide con los datos; cada tool viva esta en exactamente un rol y cada tool de un rol existe en el catalogo; los totales por servidor cuadran con sus listas; cada intencion tiene senal, punto ciego, criterio de salida y roles validos; todo rol lo usa alguna intencion; no hay rutas absolutas de la maquina del autor ni secretos en el repositorio; todos los enlaces markdown resuelven en disco; el generador es idempotente y el catalogo esta sincronizado; el linter pasa limpio sobre el propio repositorio; el linter DETECTA un error cuando se le inyecta uno, con el archivo temporal en un directorio que el linter recorre y que git ignora, y con limpieza garantizada aunque el test falle; el generador de reporte hace cerrar una ronda completa, NO cierra una ronda incompleta, marca como invalido el motivo ausente, no acepta como cubierta una intencion sin senal ni una degradada sin motivo, y sale con codigo 1 cuando el presupuesto de judge calls se excede; y ademas las comprobaciones de la capa de seguridad: el guard pasa su propio corpus adversarial con casos que deben bloquearse y casos que no deben, el guard bloquea la exfiltracion completa (secreto mas destino) pero marca la simple mencion de un secreto, el ledger de investigacion cubre toda url citada con fecha, hash y afirmacion, ninguna fuente queda bloqueada por el guard, y el documento de seguridad coincide con el dato de amenazas con su estado de cobertura. Todo en TypeScript ejecutable con Bun, sin dependencias externas. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "spec": "Este artefacto es la PARTE DE DATOS Y HIGIENE de la suite de autovalidacion del metodo: el archivo de tests que somete al metodo a su propio estandar en lo que se refiere a los datos y a la limpieza del repositorio. Debe comprobar los invariantes que hacen que el metodo sea creible en esa parte: el catalogo publicado en el SKILL.md coincide con los datos; cada tool viva esta en exactamente un rol y cada tool de un rol existe en el catalogo; los totales por servidor cuadran con sus listas; cada intencion tiene senal, punto ciego, criterio de salida y roles validos; todo rol lo usa alguna intencion; no hay rutas absolutas de la maquina del autor ni secretos en el repositorio; todos los enlaces markdown resuelven en disco; y los tres goldens (intenciones, roles y catalogo) coinciden con los datos actuales. Todo en TypeScript ejecutable con Bun, sin dependencias externas. No debe contener secretos ni rutas absolutas de una maquina concreta.",
       "tareas": [
         {
           "id": "T1",
-          "description": "Escribir la suite de autovalidacion: los tests que comprueban los invariantes que hacen trustworthy el metodo, incluido que el linter pase limpio sobre el propio repo y que detecte un error cuando se le inyecta uno, y que el generador de reporte haga cerrar una ronda completa y no cierre una incompleta."
+          "description": "Escribir la parte de la suite que comprueba los datos: el catalogo frente al SKILL.md, el mapeo de tools a roles, las totales por servidor, las once intenciones, la limpieza del repositorio y los goldens."
+        }
+      ]
+    },
+    {
+      "id": "P5b-suite-readme",
+      "vibe_case": "C1",
+      "archivos": [
+        "../tests/octm-readme.test.ts"
+      ],
+      "alcance": [
+        "el README commiteado es el que produce el generador, y las dos versiones del idioma tienen las mismas secciones",
+        "el banner es texto plano, con la caja cuadrada y dentro de 80 columnas",
+        "el arte ASCII vive en bloques de codigo y sus columnas cuadran",
+        "el guard detecta un README roto: arte fuera de un bloque, descuadre y arte despues de un bloque cerrado",
+        "las afirmaciones del estado del arte llevan fuente"
+      ],
+      "spec": "Este artefacto es la PARTE DEL README de la suite de autovalidacion: el archivo de tests que comprueba que el README commiteado es el que produce el generador y que su arte no se rompe. Debe comprobar que el generador es idempotente y que el README esta sincronizado con las plantillas y los datos; que las dos versiones del idioma tienen las mismas secciones; que el banner es texto plano, con la caja cuadrada y dentro de 80 columnas; que el arte ASCII vive en bloques de codigo y que sus columnas cuadran; que el guard DETECTA un README roto (arte fuera de un bloque, descuadre de columnas y arte despues de un bloque ya cerrado); que el guard comprueba las columnas del arbol en todos los niveles; que el README no afirma un estado del repositorio que ya no es; y que las afirmaciones del estado del arte llevan fuente. Todo en TypeScript ejecutable con Bun, sin dependencias externas. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir la parte de la suite que comprueba el README: su sincronia con el generador, la paridad de los dos idiomas, el banner, y que el guard del arte detects un README roto de verdad."
+        }
+      ]
+    },
+    {
+      "id": "P5b-suite-seguridad",
+      "vibe_case": "C1",
+      "archivos": [
+        "../tests/octm-seguridad.test.ts"
+      ],
+      "alcance": [
+        "el linter pasa limpio sobre el propio repositorio y DETECTA un error cuando se le inyecta uno",
+        "el generador de reporte cierra una ronda completa y NO cierra una ronda incompleta",
+        "el guard bloquea los ataques del corpus y no bloquea los textos legitimos",
+        "el ledger cubre toda url citada, con fecha, hash y afirmacion",
+        "el documento de seguridad coincide con el dato de amenazas"
+      ],
+      "spec": "Este artefacto es la PARTE DE LINTER, REPORTE Y SEGURIDAD de la suite de autovalidacion: el archivo de tests que vigila los tres mecanismos que hacen que el metodo se vigile a si mismo. El linter tiene que pasar limpio sobre el propio repositorio Y detectar un error cuando se le inyecta uno, con el archivo temporal en un directorio que el linter recorre y que git ignora, y con limpieza garantizada aunque el test falle. El generador de reporte tiene que dejar cerrar una ronda completa y NO dejar cerrar una incompleta, ni una intencion sin senal, ni una degradada sin motivo, ni una no cubierta ni con motivo; y tiene que marcar el cierre degradado como tal y salir con codigo 1 cuando el presupuesto de judge calls se excede. Y la capa de seguridad: el guard pasa su propio corpus adversarial con casos que deben bloquearse y casos que no deben; bloquea la exfiltracion completa pero marca la simple mencion de un secreto; el ledger de investigacion cubre toda url citada con fecha, hash y afirmacion, y ninguna fuente queda bloqueada por el guard; y el documento de seguridad coincide con el dato de amenazas con su estado de cobertura. Todo en TypeScript ejecutable con Bun, sin dependencias externas. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir la parte de la suite que vigila el linter, el generador de reporte y la capa de seguridad: que el linter detecte un error inyectado, que una ronda incompleta no cierre y que el guard bloquee los ataques sin bloquear los textos legitimos."
         }
       ]
     },
@@ -596,6 +638,157 @@
         {
           "id": "T1",
           "description": "Escribir el script que arma los paquetes por partes, mide cada uno, lo pasa por el guard y se niega a publicar el que no cabe ni el que el guard bloquea."
+        }
+      ]
+    },
+    {
+      "id": "P8-arte-guard",
+      "vibe_case": "C1",
+      "archivos": [
+        "scripts/octm-ascii.ts",
+        "scripts/octm-lint-ascii.ts"
+      ],
+      "alcance": [
+        "el arte vive dentro de un bloque de codigo y se reporta con su numero de linea y su motivo",
+        "las descripciones de un mismo nivel empiezan en la misma columna, y esa columna avanza 3 por nivel",
+        "el prefijo de cada rama es el de su padre mas su segmento, y una rama sin padre se reporta como descolgada",
+        "las lineas del marco de una caja miden lo mismo",
+        "la regla L17 aplica el guard a todos los .md del repositorio y rompe la build con el motivo y la linea"
+      ],
+      "spec": "Este artefacto es el GUARD DE GEOMETRIA del arte ASCII de la documentacion, y la regla del linter que lo aplica. El guard vive en su propio modulo y PARSEA el texto en vez de compartir la logica del generador: si compartieran el codigo, un error comun a los dos pasaria el guard. Comprueba dos cosas. La primera: toda linea con glifos de arte que quede FUERA de un bloque de codigo se reporta, con su numero de linea y el motivo, porque en markdown un parrafo se renderiza con la fuente proporcional del texto y los espacios no alinean nada; asi estaba el arbol del repositorio y se veia roto en GitHub con el texto perfectamente correcto. La segunda: dentro del bloque, las columnas cuadran. Para el ARBOL, el prefijo de cada rama tiene que ser el de su padre mas su segmento ('   ' si el padre era el ultimo de su nivel, '│  ' si no), una rama sin padre se reporta como descolgada, todas las lineas CON descripcion de un mismo nivel tienen que empezar su descripcion en la MISMA columna, y esa columna tiene que avanzar 3 por nivel, que es la sangria de un nivel. Las lineas SIN descripcion quedan con su columna en null a proposito: no tienen sangria y meterlas en la comprobacion del nivel daria columnas falsas. Para una CAJA, todas las lineas del marco tienen que medir lo mismo. Y el estado de bloque tiene que ser correcto: al cerrar un bloque se vuelve al estado de fuera de bloque, de modo que el arte posterior se revisa como arte fuera de bloque; este punto fallo en la primera version del guard, y por eso hay un caso de prueba que reproduce ese escenario exacto. La regla L17 aplica el guard a todos los .md del repositorio y falla la build con el mensaje y la linea. Sin dependencias, sin red, sin secretos.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el guard de geometria del arte ASCII: el parser que reconoce el arte y las dos reglas, la del arte fuera de un bloque y la de las columnas."
+        },
+        {
+          "id": "T2",
+          "description": "Anadir la regla L17 al linter para que la geometria del arte se compruebe sobre todos los .md del repositorio y una README roto rompa la build."
+        }
+      ]
+    },
+    {
+      "id": "P9-readme-partes",
+      "vibe_case": "C1",
+      "archivos": [
+        "scripts/octm-readme-partes.ts"
+      ],
+      "alcance": [
+        "el banner se valida antes de publicarlo: el marco mide lo mismo y no pasa de 80 columnas",
+        "el arbol del repositorio sale de lo que hay en disco, con la descripcion leida de cada fichero",
+        "el diagrama del pipeline lleva los nombres de fase del documento y va en un bloque de codigo",
+        "los comandos, la version y la licencia salen de package.json",
+        "el indice reproduce el slug que GitHub asigna a cada encabezado"
+      ],
+      "spec": "Este artefacto es el MODULO DE PIEZAS DEL README: los bloques del documento que se generan desde un dato y que no se traducen. El banner se lee del dato y se VALIDA antes de publicarlo: una caja de dibujo se sostiene en que todas sus lineas midan lo mismo, y el ancho no pasa de 80 columnas, que es el maximo que fija el estado del arte de los README con arte ASCII. El arbol del repositorio se construye desde el disco, con la descripcion de cada fichero leida de el mismo (el titulo de un .md, la primera linea del comentario de cabecera de un .ts, la nota de un .json) y con la columna de descripciones alineada sobre la ETIQUETA mas larga, que lleva el barra de los directorios. El diagrama del pipeline se dibuja en serpentina con los nombres de fase del documento. Los comandos, la version, la licencia y la direccion del repositorio salen de package.json, para que la URL del repositorio viva en un solo sitio y no en cada fichero que lo menciona. El indice reproduce el slug que GitHub asigna a cada encabezado. Y todo el arte va en un bloque de codigo. Sin dependencias, sin red, sin secretos.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el modulo de piezas del README: el banner validado, el arbol desde el disco, el diagrama del pipeline, los datos de package.json y el indice con los slugs de GitHub."
+        }
+      ]
+    },
+    {
+      "id": "P10-readme-i18n",
+      "vibe_case": "C1",
+      "archivos": [
+        "scripts/octm-readme-i18n.ts"
+      ],
+      "alcance": [
+        "el diccionario de traducciones de las once intenciones, con su nombre, su pregunta y su punto ciego",
+        "la tabla compara la version en espanol con el dato y falla si no coinciden",
+        "la version inglesa tiene que existir y cubrir todas las intenciones",
+        "las referencias se listan con su enlace y su proposito, y una referencia sin descripcion es un error"
+      ],
+      "spec": "Este artefacto es el MODULO DE LAS PIEZAS TRADUCIDAS del README: el diccionario de traducciones y las dos piezas que lo usan, la tabla de las once intenciones y la lista de referencias. El diccionario es PROSA, no dato de la matriz, asi que no puede vivir en el JSON de las intenciones. La tabla compara el nombre y la pregunta de la version en espanol con el dato, sin tildes al comparar porque el dato esta escrito sin ellas, y FALLA si no coinciden: asi el JSON manda sobre el README y no al reves, y cambiar la matriz deja el README desincronizado. La version inglesa tiene que existir y cubrir todas las intenciones, pero es una traduccion y no tiene por que calcar la frase del dato palabra por palabra. Las referencias se listan con su enlace y su proposito, y una referencia sin descripcion en el idioma es un error, no un silencio. Sin dependencias, sin red, sin secretos.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el modulo de las piezas traducidas del README: el diccionario de traducciones y las dos piezas que lo usan, con la validacion de la tabla contra el dato."
+        }
+      ]
+    },
+    {
+      "id": "P11-readme-ensamblado",
+      "vibe_case": "C1",
+      "archivos": [
+        "scripts/gen-readme.ts"
+      ],
+      "alcance": [
+        "las dos plantillas tienen las mismas secciones, en el mismo orden, y ninguna sin su contraparte",
+        "los marcadores de seccion se rellenan con las piezas y con los datos",
+        "los anchors del indice son unicos en todo el documento",
+        "el arte se comprueba antes de escribir, y un README que no lo cumple no se escribe",
+        "el modo de comprobacion dice si el README commiteado esta sincronizado"
+      ],
+      "spec": "Este artefacto es el ENSAMBLADO del README: el script que lee las dos plantillas, comprueba la paridad de los dos idiomas, rellena los marcadores con las piezas y con los datos, valida el arte y escribe el fichero. La paridad es la garantia de que el README bilingue no diverge: las mismas secciones, en el mismo orden, y ninguna sin su contraparte; si no se corresponden, el script para con el motivo. Los anchors del indice tienen que ser unicos en todo el documento, porque si dos titulos se normalizan al mismo slug, GitHub desambigua con un sufijo y el indice apunta mal. Y el arte se comprueba ANTES de escribir: un README roto no se escribe, se dice por que y se para. Las piezas que se rellenan viven en otros artefactos y aqui solo se usan: este artefacto se juzga por el ENSAMBLADO. El modo de comprobacion compara el README commiteado con el que se generaria y dice si estan sincronizados. Sin dependencias, sin red, sin secretos.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el ensamblado del README: la paridad de las dos plantillas, el relleno de los marcadores, la unicidad de los anchors, la validacion del arte antes de escribir y el modo de comprobacion."
+        }
+      ]
+    },
+    {
+      "id": "P12-instalador",
+      "vibe_case": "C1",
+      "archivos": [
+        "scripts/install-skill.ts"
+      ],
+      "alcance": [
+        "la skill se instala por ENLACE, no por copia, para que el agente cargue el metodo que hay en el repositorio",
+        "si el destino existe y no es un enlace a este repositorio, el script se niega",
+        "lo que se aparta se va a un backup con fecha, FUERA del directorio de skills",
+        "la instalacion se verifica: sin SKILL.md en el destino, no se da por buena",
+        "el modo de comprobacion y el de desinstalacion informan del estado"
+      ],
+      "spec": "Este artefacto es el INSTALADOR de la skill OCTM en el directorio global de skills del harness. Crea un enlace (junction en Windows, symlink en POSIX) entre el directorio de la skill en este repositorio y el destino global, de modo que el harness la anuncie y el agente la pueda cargar por su ID. Por que un enlace y no una copia: la skill es el metodo y el metodo evoluciona; una copia congelada es la peor version posible, porque el agente aplicaria reglas viejas creyendo que son las buenas. Por eso no hay opcion de copia: no es una funcionalidad que falte, es una que no debe existir. Nunca se borra nada: lo que hubiera en el destino se aparta con un backup con fecha, y el unico borrado es el del enlace, y solo cuando apunta a este repositorio. El backup va a un directorio hermano del de skills y NUNCA dentro, porque el harness recorre ese directorio y trata cada subdirectorio con un SKILL.md como una skill mas, y un backup dentro se indexa como una skill duplicada. Si el destino existe y no es un enlace a este repositorio, el script se niega, salvo que se pida rehacerlo. La instalacion se verifica: sin SKILL.md en el destino, no se da por buena. Sin dependencias, sin red, sin secretos.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el instalador de la skill: el enlace, la negativa a pisar lo de otro, el backup con fecha fuera del directorio de skills, la verificacion y los modos de comprobacion y desinstalacion."
+        }
+      ]
+    },
+    {
+      "id": "P13-instalacion-doc",
+      "vibe_case": "C2",
+      "archivos": [
+        "references/installation.md"
+      ],
+      "alcance": [
+        "donde vive la skill y como se instala en el harness",
+        "el procedimiento, paso a paso, con lo que hace cada paso",
+        "por que el backup va fuera del directorio de skills",
+        "por que un enlace y no una copia",
+        "como se verifica la instalacion y como se quita"
+      ],
+      "spec": "Este artefacto es la REFERENCIA DE INSTALACION de la skill OCTM: donde vive la skill, como se instala en el harness y como se verifica. Debe explicar que un directorio con SKILL.md es una skill y que el harness no busca dentro, con su fuente y la fecha de consulta. Debe dar el procedimiento paso a paso, con lo que hace cada paso. Debe explicar por que el backup va a un directorio hermano del de skills y nunca dentro, con el caso medido en que un backup dentro se indexo como una skill duplicada. Debe explicar por que la instalacion es por enlace y no por copia, porque la skill es el metodo y el metodo evoluciona, y por eso no hay opcion de copia. Y debe decir como se comprueba la instalacion y como se quita. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir la referencia de instalacion: donde vive la skill, el procedimiento paso a paso, el backup fuera del directorio de skills, el enlace frente a la copia y la verificacion."
+        }
+      ]
+    },
+    {
+      "id": "P14-presentacion-doc",
+      "vibe_case": "C2",
+      "archivos": [
+        "references/presentation.md"
+      ],
+      "alcance": [
+        "las tres reglas del arte del README y de donde salen, con sus fuentes",
+        "por que el arte vive en bloques de codigo",
+        "que comprueba el guard: R1 el arte fuera de un bloque y R2 las columnas",
+        "por que el guard parsea en vez de compartir la logica del generador",
+        "que el generador no escribe un README que no lo cumpla y que la build lo hace notar"
+      ],
+      "spec": "Este artefacto es la REFERENCIA DE PRESENTACION de la skill OCTM: las reglas que sostienen el arte del README y el guard que lo verifica. Debe declarar las tres reglas del arte, con sus fuentes y la fecha de consulta, y por que el arte tiene que vivir en un bloque de codigo: en markdown un parrafo se renderiza con la fuente proporcional del texto y los espacios multiples no alinean nada, que es exactamente como se rompio el arbol del repositorio sin que el texto estuviera mal, porque el defecto era del render y no del texto. Debe explicar las dos comprobaciones del guard (R1, el arte fuera de un bloque de codigo; R2, las columnas cuadran, en el arbol y en la caja) y que esta en las dos capas: el generador se niega a escribir un README que no lo cumpla, y la regla L17 del linter lo comprueba sobre lo que hay en disco, de modo que un README roto rompe la build aunque se edite a mano. Y debe explicar por que el guard parsea el texto en vez de compartir la logica del generador: si compartieran el codigo, un error comun a los dos pasaria el guard. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir la referencia de presentacion: las tres reglas del arte con sus fuentes, por que vive en un bloque de codigo, que comprueba el guard y por que esta en las dos capas."
         }
       ]
     }

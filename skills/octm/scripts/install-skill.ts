@@ -58,7 +58,7 @@ const raizSkills = dirname(DESTINO);
 /**
  * DONDE VAN LOS BACKUPS: un directorio hermano del de skills, nunca dentro.
  *
- * POR QUE FUERA: el harness recorre el directorio de skills y treats cada subdirectorio
+ * POR QUE FUERA: el harness recorre el directorio de skills y trata cada subdirectorio
  * con un SKILL.md como una skill. Un backup dentro se indexa como una skill mas, con un
  * ID que no es valido, y duplica el announcement de la misma skill. Medido: asi fue
  * exactamente como el harness anuncio `octm.bak-2026-11-29` y dejo de anunciar `octm`.

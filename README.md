@@ -247,6 +247,7 @@ significa algo.
 El README se genera: el árbol de abajo sale de lo que hay en disco, no de lo que alguien
 escribió en su día.
 
+```text
 octm/
 ├─ LICENSE                    la licencia del repositorio
 ├─ package.json               los scripts
@@ -272,7 +273,7 @@ octm/
 │     │  ├─ judge-calibration.md       Calibrar un juez antes de confiarle una decision
 │     │  ├─ judge-fit.md               Arquitectura apta para el juez
 │     │  ├─ pipeline.md                Pipeline: las siete fases
-│     │  ├─ presentation.md            Presentacion: el banner y las reglas que lo sostienen
+│     │  ├─ presentation.md            Presentación: el arte del README y las reglas que lo sostienen
 │     │  ├─ security.md                Capa de ciberseguridad
 │     │  ├─ sota.md                    Estado del arte del testing con LLMs
 │     │  └─ validation-matrix.md       Matriz de validacion
@@ -283,7 +284,9 @@ octm/
 │        ├─ install-skill.ts           instala la skill OCTM en el directorio global de skills de…
 │        ├─ judge-fit.ts               MODULO DE APTITUD PARA EL JUEZ.
 │        ├─ octm-aptitud.ts            VERIFICADOR DE LAS REGLAS DE APTITUD PARA EL JUEZ.
+│        ├─ octm-ascii.ts              la geometria del arte ASCII del README.
 │        ├─ octm-guard.ts              el guard de entradas externas. Sin dependencias, sin red.
+│        ├─ octm-lint-ascii.ts         L17: la geometria del arte ASCII de la documentacion.
 │        ├─ octm-lint-contexto.ts      el contexto compartido del linter.
 │        ├─ octm-lint-datos.ts         las reglas de estructura y de datos del linter.
 │        ├─ octm-lint-seguridad.ts     las reglas de la capa de seguridad del linter.
@@ -298,6 +301,7 @@ octm/
       ├─ catalog.golden.json        Golden del catalogo: el numero de tools VIVAS por servidor.
       ├─ intents.golden.json        Golden del contrato de intenciones.
       └─ roles.golden.json          Golden del mapa de roles.
+```
 
 ### 8. Las referencias
 
@@ -309,7 +313,7 @@ La documentación de la skill está en español y es lo que el agente carga:
 - [`skills/octm/references/judge-calibration.md`](skills/octm/references/judge-calibration.md) — cómo se calibra un juez antes de confiarle una decisión
 - [`skills/octm/references/judge-fit.md`](skills/octm/references/judge-fit.md) — el contrato con el juez: las reglas R0 a R5 y las convenciones de escritura
 - [`skills/octm/references/pipeline.md`](skills/octm/references/pipeline.md) — las siete fases, con su criterio de salida y su trampa
-- [`skills/octm/references/presentation.md`](skills/octm/references/presentation.md) — el banner ASCII del README y las tres reglas que lo sostienen, con sus fuentes
+- [`skills/octm/references/presentation.md`](skills/octm/references/presentation.md) — el arte del README (banner y arbol), las reglas que lo sostienen y el guard que lo verifica
 - [`skills/octm/references/security.md`](skills/octm/references/security.md) — la capa de ciberseguridad: el guard, el modelo de amenazas y su cobertura declarada
 - [`skills/octm/references/sota.md`](skills/octm/references/sota.md) — el estado del arte, con fuentes de primer nivel y fecha
 - [`skills/octm/references/validation-matrix.md`](skills/octm/references/validation-matrix.md) — la matriz completa: cada intención con su señal, su punto ciego, su criterio de salida y sus fuentes
@@ -328,8 +332,8 @@ y punto ciego, ninguna tool está en dos roles, ninguna ruta absoluta de la máq
 autor se escapa al repositorio, cada afirmación sobre el estado del arte lleva fuente,
 fecha y hash en el ledger, el modelo de amenazas de la documentación coincide con el
 dato, el guard bloquea los ataques de su corpus sin bloquear los documentos legítimos que
-contiene, y el README de este repositorio está sincronizado con los datos de los que se
-genera.
+contiene, el arte ASCII vive dentro de un bloque de código y sus columnas cuadran, y el
+README de este repositorio está sincronizado con los datos de los que se genera.
 
 ### 10. Portabilidad
 
@@ -384,7 +388,7 @@ promesa, calibrar el juez si la decisión es cara y cerrar con el registro durab
 
 ### 12. Estado
 
-Versión 0.4.0, licencia MIT, repositorio público.
+Versión 0.5.0, licencia MIT, repositorio público.
 
 Todo lo que este repositorio afirma sobre el mundo exterior lleva fuente y fecha. Todo
 lo que afirma sobre la máquina del autor se midió, y se marca como tal. Donde un hecho
@@ -535,6 +539,7 @@ the rest means anything.
 This README is generated: the tree below comes from what is on disk, not from what
 somebody wrote once upon a time.
 
+```text
 octm/
 ├─ LICENSE                    la licencia del repositorio
 ├─ package.json               los scripts
@@ -560,7 +565,7 @@ octm/
 │     │  ├─ judge-calibration.md       Calibrar un juez antes de confiarle una decision
 │     │  ├─ judge-fit.md               Arquitectura apta para el juez
 │     │  ├─ pipeline.md                Pipeline: las siete fases
-│     │  ├─ presentation.md            Presentacion: el banner y las reglas que lo sostienen
+│     │  ├─ presentation.md            Presentación: el arte del README y las reglas que lo sostienen
 │     │  ├─ security.md                Capa de ciberseguridad
 │     │  ├─ sota.md                    Estado del arte del testing con LLMs
 │     │  └─ validation-matrix.md       Matriz de validacion
@@ -571,7 +576,9 @@ octm/
 │        ├─ install-skill.ts           instala la skill OCTM en el directorio global de skills de…
 │        ├─ judge-fit.ts               MODULO DE APTITUD PARA EL JUEZ.
 │        ├─ octm-aptitud.ts            VERIFICADOR DE LAS REGLAS DE APTITUD PARA EL JUEZ.
+│        ├─ octm-ascii.ts              la geometria del arte ASCII del README.
 │        ├─ octm-guard.ts              el guard de entradas externas. Sin dependencias, sin red.
+│        ├─ octm-lint-ascii.ts         L17: la geometria del arte ASCII de la documentacion.
 │        ├─ octm-lint-contexto.ts      el contexto compartido del linter.
 │        ├─ octm-lint-datos.ts         las reglas de estructura y de datos del linter.
 │        ├─ octm-lint-seguridad.ts     las reglas de la capa de seguridad del linter.
@@ -586,6 +593,7 @@ octm/
       ├─ catalog.golden.json        Golden del catalogo: el numero de tools VIVAS por servidor.
       ├─ intents.golden.json        Golden del contrato de intenciones.
       └─ roles.golden.json          Golden del mapa de roles.
+```
 
 ### 8. The references
 
@@ -597,7 +605,7 @@ The reference documents are written in Spanish; this is what the agent loads:
 - [`skills/octm/references/judge-calibration.md`](skills/octm/references/judge-calibration.md) — how to calibrate a judge before trusting it with a decision
 - [`skills/octm/references/judge-fit.md`](skills/octm/references/judge-fit.md) — the contract with the judge: rules R0 to R5 and the writing conventions
 - [`skills/octm/references/pipeline.md`](skills/octm/references/pipeline.md) — the seven phases, with their exit criteria and their traps
-- [`skills/octm/references/presentation.md`](skills/octm/references/presentation.md) — the README's ASCII banner and the three rules that hold it, with their sources
+- [`skills/octm/references/presentation.md`](skills/octm/references/presentation.md) — the README's art (banner and tree), the rules that hold it and the guard that verifies it
 - [`skills/octm/references/security.md`](skills/octm/references/security.md) — the cyber-security layer: the guard, the threat model and its declared coverage
 - [`skills/octm/references/sota.md`](skills/octm/references/sota.md) — the state of the art, with tier-1 sources and dates
 - [`skills/octm/references/validation-matrix.md`](skills/octm/references/validation-matrix.md) — the full matrix: every intent with its signal, its blind spot, its exit criterion and its sources
@@ -616,7 +624,8 @@ blind spot, no tool is named twice, no absolute path from the author's machine l
 into the repository, every state-of-the-art claim carries a source with a date and a
 hash in the research ledger, the threat model in the docs matches the threat model in
 the data, the guard blocks the attacks in its corpus without blocking the legitimate
-documents in it, and this README is in sync with the data it is generated from.
+documents in it, the ASCII art lives inside a code block and its columns line up, and
+this README is in sync with the data it is generated from.
 
 ### 10. Portability
 
@@ -671,7 +680,7 @@ record.
 
 ### 12. Status
 
-Version 0.4.0, licence MIT, public repository.
+Version 0.5.0, licence MIT, public repository.
 
 Everything in this repository that states a fact about the outside world carries a source
 and a date. Everything that states a fact about the author's machine was measured, and

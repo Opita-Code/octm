@@ -34,6 +34,7 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { selfcheck } from "./octm-guard.ts";
+import { revisarAscii } from "./octm-ascii.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SKILL_DIR = resolve(HERE, "..");
@@ -168,7 +169,7 @@ const I18N = {
       "judge-calibration.md": "cómo se calibra un juez antes de confiarle una decisión",
       "judge-fit.md": "el contrato con el juez: las reglas R0 a R5 y las convenciones de escritura",
       "deprecated-tools.md": "las tools deprecadas, congeladas y retiradas, con su estado",
-      "presentation.md": "el banner ASCII del README y las tres reglas que lo sostienen, con sus fuentes",
+      "presentation.md": "el arte del README (banner y arbol), las reglas que lo sostienen y el guard que lo verifica",
       "installation.md": "donde vive la skill, como se instala en el harness y como se verifica",
     },
   },
@@ -213,7 +214,7 @@ const I18N = {
       "judge-calibration.md": "how to calibrate a judge before trusting it with a decision",
       "judge-fit.md": "the contract with the judge: rules R0 to R5 and the writing conventions",
       "deprecated-tools.md": "the deprecated, frozen and retired tools, with their state",
-      "presentation.md": "the README's ASCII banner and the three rules that hold it, with their sources",
+      "presentation.md": "the README's art (banner and tree), the rules that hold it and the guard that verifies it",
       "installation.md": "where the skill lives, how to install it in the harness and how to verify it",
     },
   },
@@ -344,9 +345,15 @@ function arbol(): string {
     });
   };
   const arbolRaiz = construir(REPO, 0);
-  // el ancho de la columna de descripcion es el del nombre mas largo de todo el arbol
+  // el ancho de la columna de descripcion es el de la ETIQUETA mas larga de todo el
+  // arbol. La etiqueta lleva el "/" de los directorios: medir el ancho con el nombre
+  // desnudo descuadra una columna en cuanto un directorio pasa a ser el mas largo.
   let ancho = 0;
-  const medir = (es: Entrada[]) => es.forEach((e) => { ancho = Math.max(ancho, e.nombre.length); if (e.hijos) medir(e.hijos); });
+  const medir = (es: Entrada[]) =>
+    es.forEach((e) => {
+      ancho = Math.max(ancho, e.nombre.length + (e.dir ? 1 : 0));
+      if (e.hijos) medir(e.hijos);
+    });
   medir(arbolRaiz);
   const lineas: string[] = ["octm/"];
   const pintar = (es: Entrada[], prefijo: string) => {
@@ -354,13 +361,16 @@ function arbol(): string {
       const ultimo = i === es.length - 1;
       const rama = ultimo ? "└─ " : "├─ ";
       const etiqueta = `${e.nombre}${e.dir ? "/" : ""}`;
-      const sangria = " ".repeat(Math.max(0, ancho - e.nombre.length));
+      const sangria = " ".repeat(Math.max(0, ancho - etiqueta.length));
       lineas.push(`${prefijo}${rama}${etiqueta}${e.desc ? "  " + sangria + "  " + e.desc : ""}`);
       if (e.hijos?.length) pintar(e.hijos, `${prefijo}${ultimo ? "   " : "│  "}`);
     });
   };
   pintar(arbolRaiz, "");
-  return lineas.join("\n");
+  // El arbol va en un BLOQUE DE CODIGO. Fuera de un bloque, markdown lo renderiza en un
+  // parrafo con la fuente proporcional del texto: los espacios multiples no alinean nada
+  // y el arbol se ve roto aunque el texto sea perfecto. Asi estaba: salia como parrafo.
+  return "```text\n" + lineas.join("\n") + "\n```";
 }
 
 /** Las cifras del guard: medidas, no escritas. */
@@ -505,7 +515,7 @@ function ensamblar(): string {
 
   const cabecera = CABECERA.join("\n").replace("{{BANNER}}", banner());
 
-  return [
+  const readme = [
     ...cabecera.split("\n"),
     "",
     indice(es, en, slugsEs, slugsEn),
@@ -523,6 +533,16 @@ function ensamblar(): string {
     cuerpoEn,
     "",
   ].join("\n");
+
+  // EL GUARD: antes de escribir, el arte se comprueba. Un README roto no se escribe:
+  // se dice por que y se para.
+  const problemas = revisarAscii(readme);
+  if (problemas.length) {
+    for (const p of problemas) die(`[${p.regla}] README.md:${p.linea} — ${p.msg}`);
+    die("el arte ASCII del README no cuadra");
+  }
+
+  return readme;
 }
 
 // ------------------------------------------------------------------ escritura

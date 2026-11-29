@@ -339,7 +339,9 @@ El linter comprueba: frontmatter, sincronia del catalogo, unicidad del mapeo rol
 totales por servidor, completitud de cada intencion (senal, punto ciego, criterio de salida),
 enlaces que resuelven, rutas absolutas del autor, secretos, caracteres de reemplazo,
 concordancia de articulo y genero, palabras pegadas, el ledger de investigacion, el
-documento de seguridad contra su dato y el corpus adversarial del guard.
+documento de seguridad contra su dato, el corpus adversarial del guard y la geometria
+del arte ASCII de la documentacion (L17): que el arte viva en bloques de codigo y que
+sus columnas cuadren.
 
 ## 6. Reglas duras
 

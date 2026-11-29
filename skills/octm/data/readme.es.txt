@@ -167,8 +167,8 @@ y punto ciego, ninguna tool está en dos roles, ninguna ruta absoluta de la máq
 autor se escapa al repositorio, cada afirmación sobre el estado del arte lleva fuente,
 fecha y hash en el ledger, el modelo de amenazas de la documentación coincide con el
 dato, el guard bloquea los ataques de su corpus sin bloquear los documentos legítimos que
-contiene, y el README de este repositorio está sincronizado con los datos de los que se
-genera.
+contiene, el arte ASCII vive dentro de un bloque de código y sus columnas cuadran, y el
+README de este repositorio está sincronizado con los datos de los que se genera.
 <!-- @fin:autovalidacion -->
 
 <!-- @seccion:portabilidad -->

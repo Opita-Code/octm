@@ -39,6 +39,9 @@
  *      salida, guard y cobertura, extraidos y comparados enteros.
  *  L16 El corpus adversarial tiene casos que DEBEN bloquearse y casos que NO deben,
  *      con veredicto esperado valido; y el linter EJECUTA el selfcheck del guard.
+ *  L17 El arte ASCII de la documentacion vive en bloques de codigo y sus columnas
+ *      cuadran. Un arte roto es TEXTO PERFECTO: no hay ni ruta rota ni secreto que lo
+ *      delate, y el defecto solo se ve en pantalla.
  *
  * SALIDA: errores (exit 1) y avisos (exit 0; con --strict tambien fallan los avisos).
  */

@@ -14,6 +14,7 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { revisarAscii } from "../skills/octm/scripts/octm-ascii.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..");
@@ -196,6 +197,31 @@ describe("OCTM — autovalidacion del metodo", () => {
     for (const l of marcos) expect([...l].length).toBe(ancho);
     for (const l of lineas.filter(esCaja)) expect([...l].length).toBe(ancho);
     expect(lineas.some((l) => l.includes("\t"))).toBe(false);
+  });
+
+  test("el arte ASCII del README vive en bloques de codigo y sus columnas cuadran", () => {
+    // Un arte roto es TEXTO PERFECTO: no hay ni ruta rota, ni secreto, ni palabra
+    // pegada que lo delate. El defecto es de RENDER: fuera de un bloque de codigo,
+    // markdown usa la fuente proporcional del texto y los espacios no alinean nada.
+    // Asi estaba el arbol del repositorio, y se veia roto en GitHub.
+    const readme = readFileSync(join(REPO, "README.md"), "utf8");
+    const problemas = revisarAscii(readme);
+    expect(problemas.map((p) => `L${p.linea} ${p.regla}: ${p.msg}`)).toEqual([]);
+  });
+
+  test("el guard del arte detecta un README roto", () => {
+    // Un guard que nunca falla no esta probado. Estos son los dos defectos reales:
+    // el arte fuera de un bloque de codigo, y las descripciones que no empiezan en la
+    // misma columna.
+    const fueraDeBloque = "texto\n\n├─ a    uno\n└─ b    dos\n";
+    const p1 = revisarAscii(fueraDeBloque);
+    expect(p1.length).toBeGreaterThan(0);
+    expect(p1.some((p) => p.regla === "R1")).toBe(true);
+
+    const descuadrado = ["```text", "├─ a        uno", "└─ bbb    dos", "```", ""].join("\n");
+    const p2 = revisarAscii(descuadrado);
+    expect(p2.length).toBeGreaterThan(0);
+    expect(p2.some((p) => p.regla === "R2")).toBe(true);
   });
 
   test("el README no afirma un estado del repositorio que ya no es", () => {

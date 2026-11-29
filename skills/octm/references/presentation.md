@@ -1,8 +1,10 @@
-# Presentacion: el banner y las reglas que lo sostienen
+# Presentación: el arte del README y las reglas que lo sostienen
 
 El README abre con arte ASCII: el wordmark del proyecto y una caja con lo que el
-metodo ofrece. Es arte plano, en un bloque de codigo, y las reglas que lo sostienen son
-tres. Este documento las deja escritas y dice de donde salen.
+método ofrece. Es arte plano, en un bloque de código, y las reglas que lo sostienen son
+tres. Este documento las deja escritas y dice de dónde salen.
+
+Y hay una cuarta, que no es de estilo sino de que el arte **no se rompa**: el guard.
 
 ## Las tres reglas
 
@@ -51,3 +53,33 @@ Las tres reglas estan en las guias que coinciden en ellas:
 
 Consultadas el 2026-11-28, con su hash y el veredicto del guard en
 `skills/octm/data/research-ledger.json`.
+
+## El guard: por qué el arte no se rompe
+
+Un arte ASCII roto es **texto perfecto**. No hay ni ruta rota, ni secreto, ni palabra
+pegada, ni carácter de reemplazo que lo delate: el defecto es de *render*, y solo se ve
+en pantalla.
+
+Pasó con el árbol del repositorio: salía como párrafo, fuera de un bloque de código. En
+markdown, un párrafo se renderiza con la fuente proporcional del texto, donde los
+espacios múltiples no alinean nada. El árbol se veía desparramado en GitHub y el texto
+era correcto, así que ni el linter ni la suite lo podían ver: no había nada que ver en
+el texto.
+
+El guard vive en `skills/octm/scripts/octm-ascii.ts` y comprueba dos cosas:
+
+- **R1 — el arte vive dentro de un bloque de código.** Una línea con glifos de dibujo
+  fuera de un bloque se reporta.
+- **R2 — dentro del bloque, las columnas cuadran.** En el árbol: todas las líneas del
+  mismo nivel empiezan su descripción en la misma columna, esa columna avanza 3 por
+  nivel, y el prefijo de cada rama es el de su padre. En una caja: todas las líneas del
+  marco miden lo mismo.
+
+Está en las dos capas. El generador **no escribe** un README que no lo cumpla:
+`gen-readme.ts` llama al guard antes de escribir y para, con el motivo y la línea. Y la
+regla **L17** del linter lo comprueba sobre el README que hay en disco, así que un
+README roto rompe la build aunque se edite a mano.
+
+El guard **parsea** el texto en vez de compartir la lógica del generador: si compartieran
+el código, un error común a los dos pasaría el guard. Y la suite lo prueba contra un
+README roto a propósito, porque un guard que nunca falla no está probado.

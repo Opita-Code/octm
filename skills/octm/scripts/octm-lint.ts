@@ -9,6 +9,7 @@
  *   octm-lint-datos.ts       L1, L3/L4, L5 y L2 (la estructura y los datos)
  *   octm-lint-texto.ts       L6 a L12 (el escaneo de texto libre)
  *   octm-lint-seguridad.ts   L13 a L16 (la capa de seguridad)
+ *   octm-lint-ascii.ts       L17 (la geometria del arte ASCII de la documentacion)
  *
  * POR QUE estan separados y no en un archivo: un archivo de treinta kilobytes con
  * dieciseis reglas mezcladas no se puede juzgar por partes, y una pieza de codigo que
@@ -18,10 +19,12 @@ import { files, findings, STRICT } from "./octm-lint-contexto.ts";
 import { revisarDatos } from "./octm-lint-datos.ts";
 import { revisarTexto } from "./octm-lint-texto.ts";
 import { revisarSeguridad } from "./octm-lint-seguridad.ts";
+import { revisarAsciiDocumentacion } from "./octm-lint-ascii.ts";
 
 revisarDatos();
 revisarTexto();
 revisarSeguridad();
+revisarAsciiDocumentacion();
 
 const errors = findings.filter((x) => x.sev === "error");
 const avisos = findings.filter((x) => x.sev === "aviso");

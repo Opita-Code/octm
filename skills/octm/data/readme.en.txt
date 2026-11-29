@@ -160,7 +160,8 @@ blind spot, no tool is named twice, no absolute path from the author's machine l
 into the repository, every state-of-the-art claim carries a source with a date and a
 hash in the research ledger, the threat model in the docs matches the threat model in
 the data, the guard blocks the attacks in its corpus without blocking the legitimate
-documents in it, and this README is in sync with the data it is generated from.
+documents in it, the ASCII art lives inside a code block and its columns line up, and
+this README is in sync with the data it is generated from.
 <!-- @fin:autovalidacion -->
 
 <!-- @seccion:portabilidad -->

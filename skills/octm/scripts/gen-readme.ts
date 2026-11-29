@@ -275,7 +275,7 @@ function diagramaPipeline(idioma: Idioma): string {
   const col = fila1.length - 1;
   const puente = fila2 + " ◀─" + "─".repeat(Math.max(0, col - (fila2.length + 3))) + "┘";
   const u = idioma === "es" ? "intención" : "intent";
-  return [
+  const lineas = [
     ` ${u}`,
     " │",
     " ▼",
@@ -283,6 +283,10 @@ function diagramaPipeline(idioma: Idioma): string {
     " " + " ".repeat(col) + "│",
     ` ${puente}`,
   ].join("\n");
+  // El diagrama va en un BLOQUE DE CODIGO, por el mismo motivo que el arbol: fuera de
+  // un bloque, markdown lo renderiza en un parrafo con la fuente proporcional, y las
+  // columnas del diagrama dejan de estar alineadas.
+  return "```text\n" + lineas + "\n```";
 }
 
 /** La descripcion de un fichero, sacada de el mismo: el titulo de un .md, la primera

@@ -185,8 +185,10 @@ export function revisarAscii(markdown: string): ProblemaAscii[] {
   for (let i = 0; i < lineas.length; i++) {
     const l = lineas[i];
     if (/^```/.test(l)) {
-      if (dentro) cerrar();
-      else {
+      if (dentro) {
+        cerrar();
+        dentro = false;
+      } else {
         dentro = true;
         bloqueIni = i + 1;
       }

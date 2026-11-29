@@ -210,9 +210,15 @@ describe("OCTM — autovalidacion del metodo", () => {
   });
 
   test("el guard del arte detecta un README roto", () => {
-    // Un guard que nunca falla no esta probado. Estos son los dos defectos reales:
-    // el arte fuera de un bloque de codigo, y las descripciones que no empiezan en la
-    // misma columna.
+    // Un guard que nunca falla no esta probado. Estos son los tres defectos reales:
+    // el arte fuera de un bloque de codigo, las descripciones que no empiezan en la
+    // misma columna, y el arte DESPUES de un bloque ya cerrado.
+    //
+    // El tercero es el que caza un fallo real del guard: al cerrar un bloque, el
+    // estado "dentro de un bloque" tiene que volver a falso. Si no, TODO lo que viene
+    // despues se toma por arte en un bloque y el guard deja de mirar nada. Con ese
+    // fallo, el README entero pasaba la regla y el diagrama del pipeline, que estaba
+    // fuera de un bloque, se veia roto en GitHub sin que nadie lo notara.
     const fueraDeBloque = "texto\n\n├─ a    uno\n└─ b    dos\n";
     const p1 = revisarAscii(fueraDeBloque);
     expect(p1.length).toBeGreaterThan(0);
@@ -222,6 +228,11 @@ describe("OCTM — autovalidacion del metodo", () => {
     const p2 = revisarAscii(descuadrado);
     expect(p2.length).toBeGreaterThan(0);
     expect(p2.some((p) => p.regla === "R2")).toBe(true);
+
+    const despuesDeUnBloque = ["```bash", "bun test", "```", "", "├─ a    uno", ""].join("\n");
+    const p3 = revisarAscii(despuesDeUnBloque);
+    expect(p3.length).toBeGreaterThan(0);
+    expect(p3.some((p) => p.regla === "R1")).toBe(true);
   });
 
   test("el README no afirma un estado del repositorio que ya no es", () => {

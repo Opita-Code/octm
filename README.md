@@ -232,12 +232,14 @@ revisión humana; no finge en silencio.
 
 Siete fases, cada una con su criterio de salida escrito antes de empezar:
 
+```text
  intención
  │
  ▼
  0 ENCUADRE ─▶ 1 BASELINE ─▶ 2 DETERMINISTA ─▶ 3 EVIDENCIA
                                                          │
  6 CIERRE ◀─ 5 CALIBRACION ◀─ 4 CONTRATO ◀───────────────┘
+```
 
 Las fases 0, 1 y 5 son las que la gente se salta, y son las que deciden si el resto
 significa algo.
@@ -524,12 +526,14 @@ degrades to layer 1 plus human review — it does not silently pretend.
 
 Seven phases, each with its exit criterion written before it starts:
 
+```text
  intent
  │
  ▼
  0 ENCUADRE ─▶ 1 BASELINE ─▶ 2 DETERMINISTA ─▶ 3 EVIDENCIA
                                                          │
  6 CIERRE ◀─ 5 CALIBRACION ◀─ 4 CONTRATO ◀───────────────┘
+```
 
 Phases 0, 1 and 5 are the ones people skip, and they are the ones that decide whether
 the rest means anything.

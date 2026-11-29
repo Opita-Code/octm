@@ -321,6 +321,8 @@ bun run skills/octm/scripts/gen-catalog.ts           # regenera el catalogo desd
 bun run skills/octm/scripts/gen-catalog.ts --check   # verifica que este sincronizado (exit 1 si no)
 bun run skills/octm/scripts/gen-security.ts          # regenera el bloque de amenazas
 bun run skills/octm/scripts/gen-security.ts --check  # verifica que este sincronizado (exit 1 si no)
+bun run skills/octm/scripts/gen-readme.ts            # regenera el README desde las plantillas y los datos
+bun run skills/octm/scripts/gen-readme.ts --check    # verifica que este sincronizado (exit 1 si no)
 bun run skills/octm/scripts/octm-guard.ts --selfcheck # el guard contra su propio corpus adversarial
 bun run skills/octm/scripts/octm-guard.ts --file <texto> # escanea una entrada externa
 bun run skills/octm/scripts/octm-research.ts --batch <fuentes.txt> # consulta fuentes y registra el ledger

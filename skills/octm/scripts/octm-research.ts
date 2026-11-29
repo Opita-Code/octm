@@ -220,7 +220,8 @@ function modoCheck() {
       problemas.push(`afirmacion de version/fecha/CVE sostenida por una fuente de tier ${fila.tier}: ${url}`);
     }
     if (fila.guard === "bloqueado") {
-      problemas.push(`fuente bloqueada por el guard (no usarla como evidencia sin revision): ${url}`);
+      // el guard la marque no apta como evidencia: una nota no la rehabilita
+      problemas.push(`fuente bloqueada por el guard: ${url}`);
     }
   }
 

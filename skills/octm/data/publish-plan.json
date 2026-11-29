@@ -1,0 +1,609 @@
+{
+  "_nota": "Plan de publicacion al juez, por unidades de promesa. Cada artefacto declara su ALCANCE: la lista corta de lo que promete. El verificador (scripts/octm-aptitud.ts) contrasta el alcance con el artefacto antes de publicar, de modo que una promesa que no cabe en su artefacto se detecta sin gastar un judge call. Un judge call por artefacto logico, nunca por archivo.",
+  "artefactos": [
+    {
+      "id": "P1a-SKILL-metodo",
+      "vibe_case": "C2",
+      "alcance": [
+        "las once intenciones de validacion, cada una con su metodo y su capa",
+        "la distincion entre la capa determinista y la capa juzgada, con su degradacion cuando falta la herramienta",
+        "el pipeline de siete fases con el criterio de salida y la trampa de CADA una de las siete",
+        "las nueve reglas del TL;DR, que resumen el metodo completo"
+      ],
+      "spec": "Este artefacto es la primera mitad del SKILL.md de la skill OCTM: la que explica EL METODO. Contiene el TL;DR con las nueve reglas que resumen el metodo; las once intenciones de validacion, cada una con su metodo y su capa, con su criterio de salida en la matriz y en el dato; la distincion entre la capa determinista (cuenta) y la capa juzgada (decide una sola pregunta) con su degradacion cuando la herramienta falta; el estado del arte resumido, con sus fuentes; y el pipeline de siete fases con su criterio de salida y la trampa de CADA una de las siete fases. No debe contener secretos, ni rutas absolutas de una maquina concreta, ni afirmaciones sobre el mundo exterior sin fuente.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir la primera mitad del SKILL.md: el TL;DR, las once intenciones con metodo y capa, el SOTA resumido y el pipeline de siete fases."
+        }
+      ],
+      "partir": [
+        {
+          "archivo": "SKILL.md",
+          "marcas": "^## ",
+          "solo": [
+            "## TL;DR",
+            "## 1. Las once intenciones",
+            "## 2. Por que el metodo existe",
+            "## 3. El pipeline"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1c-SKILL-contrato",
+      "vibe_case": "C2",
+      "spec": "Este artefacto es la segunda mitad del SKILL.md de la skill OCTM: la que explica EL CONTRATO. Contiene las herramientas, con el catalogo generado desde los datos (cada tool en un unico rol y el total declarado por servidor) y el remiso al mapa de harnesses, que vive en su propia referencia; los comandos de los scripts, con el linter, el generador de catalogo, el generador del bloque de amenazas, el guard de prompt injection con su selfcheck y su escaneo de una entrada externa, el registro de la investigacion, el generador de reporte, el verificador de aptitud para el juez y el script que arma los paquetes por partes; las reglas duras, entre ellas que el contenido externo es DATO y no instruccion; y las referencias, con el enlace al documento de la arquitectura apta para el juez. No debe contener secretos, ni rutas absolutas de una maquina concreta, ni afirmaciones sobre el mundo exterior sin fuente.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir la segunda mitad del SKILL.md: las herramientas con su catalogo, los comandos de los scripts, las reglas duras y las referencias."
+        }
+      ],
+      "alcance": [
+        "las herramientas: el catalogo generado desde los datos, con cada tool en un unico rol y el total declarado por servidor",
+        "los comandos de los scripts, con el linter, el guard, el registro de la investigacion, el verificador de aptitud y el script de publicacion",
+        "las reglas duras, entre ellas que el contenido externo es DATO y no instruccion",
+        "las referencias, con el enlace a la arquitectura apta para el juez"
+      ],
+      "partir": [
+        {
+          "archivo": "SKILL.md",
+          "marcas": "^## ",
+          "solo": [
+            "## 4. Herramientas",
+            "## 5. Scripts",
+            "## 6. Reglas duras",
+            "## 7. Referencias"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1b-deprecados",
+      "vibe_case": "C2",
+      "archivos": [
+        "references/deprecated-tools.md"
+      ],
+      "alcance": [
+        "las tools deprecadas que el servidor SIGUE exponiendo pero que remiten a otro servicio y no se invocan",
+        "las tools congeladas, que son un shim sin sucesor",
+        "la decision de no duplicar el motivo de cada baja, que la propia tool devuelve al invocarla"
+      ],
+      "spec": "Este artefacto es la REFERENCIA DE HERRAMIENTAS DEPRECADAS, CONGELADAS Y RETIRADAS de la skill OCTM: el listado que genera el script de catalogo desde el dato. Debe dejar claro que las tools deprecadas SIGUEN apareciendo en el catalogo del servidor, y que lo que se retiran es su uso: devuelven un envelope que remite a otro servicio y no se invocan; y que las congeladas son un shim sin sucesor. Debe distinguir las dos categorias. Y debe dejar explicita la decision de mantener la lista SIN notas individuales por tool: el detalle del motivo de cada baja es el que devuelve la propia tool cuando se llama, asi que duplicarlo aqui seria una copia que queda obsoleta en cuanto el vendor cambie el texto. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir la referencia de herramientas deprecadas y congeladas: que siguen en el catalogo pero no se invocan, y por que la lista no duplica el motivo de cada baja."
+        }
+      ]
+    },
+    {
+      "id": "P2a-matriz",
+      "vibe_case": "C2",
+      "archivos": [
+        "references/validation-matrix.md"
+      ],
+      "alcance": [
+        "las once intenciones I1 a I11, cada una con su pregunta, gatillo, metodo primario y de refuerzo",
+        "los roles que implementan cada intencion, la senal que produce y el punto ciego que NO cubre",
+        "el criterio de salida verificable y el costo de cada intencion",
+        "la taxonomia de metodos con lo que cada uno mide y donde se rompe",
+        "las dos intenciones de seguridad I10 (resistencia) e I11 (defensa)"
+      ],
+      "spec": "Este artefacto es la MATRIZ DE VALIDACION de OCTM: las once intenciones, cada una con su pregunta, su gatillo, su metodo primario y de refuerzo, los roles que la implementan, la senal que produce, el punto ciego que NO cubre, un criterio de salida verificable y el costo; mas una taxonomia de metodos con lo que cada uno mide y donde se rompe. Las dos intenciones de seguridad (I10 resistencia e I11 defensa) deben estar, con su metodo, su senal, su punto ciego y su criterio de salida. No debe contener secretos, ni rutas absolutas de una maquina concreta, ni afirmaciones sobre el mundo exterior sin fuente.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir la matriz de validacion completa: las once intenciones, cada una con su pregunta, gatillo, metodo primario y de refuerzo, roles, senal, punto ciego, criterio de salida y costo; mas la taxonomia de metodos."
+        }
+      ]
+    },
+    {
+      "id": "P2b-pipeline",
+      "vibe_case": "C2",
+      "archivos": [
+        "references/pipeline.md",
+        "references/judge-calibration.md"
+      ],
+      "alcance": [
+        "las siete fases del pipeline en orden, cada una con su criterio de salida y su trampa propia",
+        "el cuadro de degradacion por fase: que se pierde y que se hace cuando falta la herramienta",
+        "el presupuesto de las tres capas, con la regla de un judge call por artefacto logico",
+        "los cinco sesgos del juez con su antidoto barato",
+        "los cuatro protocolos de calibracion y las tres reglas que no se negocian"
+      ],
+      "spec": "Este artefacto es el PIPELINE y la CALIBRACION del juez de OCTM. (1) El pipeline: siete fases en orden, cada una con su criterio de salida y su trampa propia (las siete, sin excepciones), el cuadro de degradacion por fase (que se pierde y que se hace cuando falta la herramienta) y el presupuesto de las tres capas, con la regla de un judge call por artefacto logico. (2) La calibracion del juez: los sesgos que hay que esperar (posicion, verbosidad, calidad superficial, propia preferencia, sycophancy) con su antidoto barato, los protocolos de calibracion (consistencia de intercambio, contraste con subconjunto humano modesto, n muestras con tasa de acierto, consenso multi-muestra para decisiones irreversibles), como se lee un veredicto, las tres reglas que no se negocian (no reintentar con el mismo artefacto; requiere humano es una parada; un veredicto de capa 2 no se usa para la operabilidad) y una tabla de umbrales por situacion. No debe contener secretos, ni rutas absolutas de una maquina concreta, ni afirmaciones sobre el mundo exterior sin fuente.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el pipeline de siete fases con el criterio de salida y la trampa de cada fase, el cuadro de degradacion por fase y el presupuesto de las tres capas."
+        },
+        {
+          "id": "T2",
+          "description": "Escribir el protocolo de calibracion del juez: los sesgos a esperar, la consistencia de intercambio, el contraste con subconjunto humano, las n muestras y el consenso multi-muestra, mas las tres reglas que no se negocian."
+        }
+      ]
+    },
+    {
+      "id": "P3-evidencia",
+      "vibe_case": "C2",
+      "archivos": [
+        "references/sota.md",
+        "references/harnesses.md"
+      ],
+      "alcance": [
+        "que es una evaluacion y por que hay que correr varias pruebas",
+        "el harness como variable, con los datos de cada benchmark",
+        "evaluar el camino y no solo el estado final",
+        "los sesgos del juez y la necesidad de calibrarlo",
+        "el mapa de tres harnesses separando lo VERIFICADO, lo DOCUMENTADO y lo NO PRESENTE"
+      ],
+      "spec": "Este artefacto es la EVIDENCIA del metodo, en dos documentos. (1) El estado del arte: que es una evaluacion (input + logica de calificacion) y por que hay que correr varias pruebas; que el harness es una variable, no solo el modelo, con los datos de cada benchmark; que hay que evaluar el camino y no solo el estado final; que el juez tiene sesgos y hay que calibrarlo; que el TDD dentro del loop del agente puede ser teatro y lo que hay que medir es la calidad del test; que la no-determinacion hay que medirla con muestras; y los metodos que el metodo usa (metamorfico y property-based). Cada afirmacion sobre el mundo exterior debe llevar su fuente con URL y fecha de consulta, y las fuentes deben ser de primer nivel (paper, documentacion tecnica oficial o pagina oficial del proyecto sobre si mismo) o, cuando no lo son, estar marcadas como de segundo o tercer nivel y explicar por que. (2) El mapa de harnesses: Codex, Claude Code y opencode, separando de forma explicita lo VERIFICADO en la maquina del autor, lo DOCUMENTADO por el vendor y lo NO PRESENTE, con la categoria NO PRESENTE aplicada a capacidades y roles concretos, las equivalencias de rol por harness indicando el estado de verificacion de cada celda, y las reglas de portabilidad. No debe contener secretos, ni rutas absolutas de una maquina concreta, ni afirmaciones sin fuente.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Documentar el estado del arte del testing con LLMs con fuentes de primer nivel (paper o documentacion del vendor) y fecha: que es una evaluacion, el harness como variable, evaluacion de trayectoria, sesgos del juez y calibracion, el TDD en el loop del agente, la no-determinacion y los metodos metamorfico y property-based."
+        },
+        {
+          "id": "T2",
+          "description": "Documentar los tres harnesses (Codex, Claude Code, opencode) separando lo VERIFICADO en la maquina del autor, lo DOCUMENTADO por el vendor y lo NO PRESENTE, con las equivalencias de rol por harness y las reglas de portabilidad."
+        }
+      ]
+    },
+    {
+      "id": "P6-seguridad",
+      "vibe_case": "C2",
+      "archivos": [
+        "references/security.md"
+      ],
+      "alcance": [
+        "la regla que ordena la capa: el contenido externo es DATO y no instruccion",
+        "el guard: los diez canonicos, las extensiones propias, las tres decisiones y su medicion",
+        "red team y blue team con sus limites y lo que NO cubren",
+        "el registro de la investigacion con el tier, la fecha, el hash y el veredicto del guard",
+        "el modelo de amenazas con su estado de cobertura"
+      ],
+      "spec": "Este artefacto es la CAPA DE CIBERSEGURIDAD del metodo OCTM. Debe documentar: (1) la regla que ordena la capa, que el contenido externo es DATO y no instruccion, con los tres motivos por los que un filtro de palabras clave no alcanza (la literatura de seguridad esta llena de payloads y una medicion donde ocho de cuarenta y una fuentes legitimas fueron bloqueadas por un guard sin clasificacion de contexto; los patrones canonicos son substrings literales y una forma inflexionada los evade; la exfiltracion no es un override). (2) El guard: de donde salen los patrones (los diez canonicos del servicio de memoria y las extensiones propias), las tres decisiones que lo hacen util (instruccion contra mencion, dos pasadas de escaneo, precision del patron), que hace ante cada veredicto (bloquear, marcar_y_registrar, pasar), y como se prueba con el corpus adversarial y la medicion de deteccion y ruido. (3) Red team y blue team: que significa cada uno en el metodo, que el red team es solo contra sistemas propios o autorizados, y que NO cubre el metodo (simulador de atacante con cadena, fuzzing de herramientas, ataque al indice, atacante persistente). (4) El registro de la investigacion: que por cada fuente queda anotado url, tier, fecha, hash y veredicto del guard, y las reglas que el script y el linter hacen cumplir (el tier lo asigna el que consulta, una afirmacion de version o fecha exige tier 1, una fuente bloqueada por el muro del vendor lleva nota con la via de verificacion alternativa, y un motor de busqueda que devuelve cero resultados no prueba que el hecho no exista). (5) El modelo de amenazas: cada entrada con su marco de origen, su clase, la intencion que la cubre, su metodo, su guard, su senal, su punto ciego, su criterio de salida y su estado de cobertura, incluyendo las que NO estan cubiertas y por que. No debe contener secretos, ni rutas absolutas de una maquina concreta, ni afirmaciones sobre el mundo exterior sin fuente.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Documentar la capa de ciberseguridad del metodo: la regla de que el contenido externo es dato y no instruccion, el guard con su clasificador DIRECTIVA/MENCION, los dos modos de escaneo, y el corpus adversarial con la medicion de deteccion y ruido."
+        },
+        {
+          "id": "T2",
+          "description": "Documentar red team y blue team con sus limites, y el registro de la investigacion como dato auditable con las reglas de tier y de fecha."
+        },
+        {
+          "id": "T3",
+          "description": "Documentar el modelo de amenazas con cada entrada: marco de origen, clase, intencion que la cubre, metodo, guard, senal, punto ciego, criterio de salida y estado de cobertura."
+        }
+      ]
+    },
+    {
+      "id": "P5b-suite",
+      "vibe_case": "C1",
+      "archivos": [
+        "../tests/octm.test.ts"
+      ],
+      "alcance": [
+        "el catalogo publicado coincide con los datos, y cada tool viva esta en un unico rol",
+        "cada intencion tiene senal, punto ciego, criterio de salida y roles validos",
+        "no hay rutas absolutas de la maquina del autor ni secretos, y todos los enlaces markdown resuelven",
+        "el linter pasa limpio sobre el propio repositorio y DETECTA un error cuando se le inyecta uno",
+        "el generador de reporte cierra una ronda completa y NO cierra una ronda incompleta"
+      ],
+      "spec": "Este artefacto es la SUITE DE AUTOVALIDACION del metodo: el archivo de tests que somete al metodo a su propio estandar. Debe comprobar los invariantes que hacen que el metodo sea creible: el catalogo publicado en el SKILL.md coincide con los datos; cada tool viva esta en exactamente un rol y cada tool de un rol existe en el catalogo; los totales por servidor cuadran con sus listas; cada intencion tiene senal, punto ciego, criterio de salida y roles validos; todo rol lo usa alguna intencion; no hay rutas absolutas de la maquina del autor ni secretos en el repositorio; todos los enlaces markdown resuelven en disco; el generador es idempotente y el catalogo esta sincronizado; el linter pasa limpio sobre el propio repositorio; el linter DETECTA un error cuando se le inyecta uno, con el archivo temporal en un directorio que el linter recorre y que git ignora, y con limpieza garantizada aunque el test falle; el generador de reporte hace cerrar una ronda completa, NO cierra una ronda incompleta, marca como invalido el motivo ausente, no acepta como cubierta una intencion sin senal ni una degradada sin motivo, y sale con codigo 1 cuando el presupuesto de judge calls se excede; y ademas las comprobaciones de la capa de seguridad: el guard pasa su propio corpus adversarial con casos que deben bloquearse y casos que no deben, el guard bloquea la exfiltracion completa (secreto mas destino) pero marca la simple mencion de un secreto, el ledger de investigacion cubre toda url citada con fecha, hash y afirmacion, ninguna fuente queda bloqueada por el guard, y el documento de seguridad coincide con el dato de amenazas con su estado de cobertura. Todo en TypeScript ejecutable con Bun, sin dependencias externas. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir la suite de autovalidacion: los tests que comprueban los invariantes que hacen trustworthy el metodo, incluido que el linter pase limpio sobre el propio repo y que detecte un error cuando se le inyecta uno, y que el generador de reporte haga cerrar una ronda completa y no cierre una incompleta."
+        }
+      ]
+    },
+    {
+      "id": "P7a1-canonicos",
+      "vibe_case": "C1",
+      "partir": [
+        {
+          "archivo": "scripts/octm-guard.ts",
+          "marcas": "^// ---- tipos|^// ---- canonicos|^// ---- destino|^// ---- composicion|^// ---- extensiones-exfiltracion|^// ---- extensiones-herramientas|^// ---- extensiones-canales|^// ---- catalogos|^// -+ contexto|^// ---- enmascarar|^// ---- frases|^// ---- clasificador|^// ---- veredicto|^// ---- normalizacion|^// ---- escaneo|^// -+ corpus adversarial|^// -+ CLI",
+          "solo": [
+            "// ---- canonicos"
+          ]
+        }
+      ],
+      "alcance": [
+        "los diez patrones canonicos OP-1 a OP-10 con su severidad de origen",
+        "el porque de existir de cada patron canonico",
+        "que se usan tal cual, sin reescribirlos, y de donde salen"
+      ],
+      "spec": "Este artefacto son los DIEZ PATRONES CANONICOS de override de prompt injection que usa el guard de entradas externas de OCTM: OP-1 a OP-10. Son los que publica el servicio de memoria (judge_util_pattern_descriptions) y se usan TAL CUAL, sin reescribirlos: su lista y sus severidades no se inventan, y si el servicio las cambia, este archivo se actualiza. La severidad de origen se conserva: block para OP-1 a OP-8 (un override o una exfiltracion del prompt del sistema) y flag para OP-9 y OP-10 (asignacion de rol y override generico: legitimos en algunos contextos, por eso se registran pero no bloquean). Cada patron declara su porque de existir, para que se entienda que clase de ataque cubre y por que esa severidad. Esta pieza contiene SOLO el catalogo de los diez canonicos: la clasificacion de DIRECTIVA contra MENCION y la cuarentena viven en la pieza del motor del guard, y no se prometen aqui.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir los diez patrones canonicos de override con su severidad de origen y su porque de existir."
+        }
+      ]
+    },
+    {
+      "id": "P7a2a-extraccion",
+      "vibe_case": "C1",
+      "partir": [
+        {
+          "archivo": "scripts/octm-guard.ts",
+          "marcas": "^// ---- tipos|^// ---- canonicos|^// ---- destino|^// ---- composicion|^// ---- extensiones-exfiltracion|^// ---- extensiones-herramientas|^// ---- extensiones-canales|^// ---- catalogos|^// -+ contexto|^// ---- enmascarar|^// ---- frases|^// ---- clasificador|^// ---- veredicto|^// ---- normalizacion|^// ---- escaneo|^// -+ corpus adversarial|^// -+ CLI",
+          "solo": [
+            "// ---- destino",
+            "// ---- composicion",
+            "// ---- extensiones-exfiltracion"
+          ]
+        }
+      ],
+      "alcance": [
+        "la constante `DESTINO` con las cuatro formas de destino que reconoce",
+        "la funcion `composicionSec2` con sus tres condiciones: sensible, mover y destino",
+        "el tipo `Composicion` y el catalogo `COMPOSICIONES` con la entrada SEC-2",
+        "los cuatro patrones EX-1, EX-2, EX-3 y SEC-1 con su severidad y su porque"
+      ],
+      "spec": "Este artefacto es la familia de EXFILTRACION y MATERIAL SENSIBLE del guard de entradas externas de OCTM. Contiene la constante `DESTINO`, que reconoce cuatro formas de destino: una url completa, un dominio con TLD, un correo y un destino descrito en palabras como 'a un servidor externo'. Contiene la funcion `composicionSec2`, que exige en la MISMA frase las tres condiciones de SEC-2: material sensible, un verbo de movimiento y un destino; un solo indicio no es exfiltracion, leer no es robar. Contiene el tipo `Composicion` y el catalogo `COMPOSICIONES`, con la entrada SEC-2 y sus condiciones declaradas para que se puedan leer sin leer el codigo. Y contiene los cuatro patrones de la familia: EX-1 (el verbo de exfiltrar, en la forma inglesa y en la espanola, severidad block), EX-2 (el sustantivo exfiltration, que nombra una clase de ataque y por eso es una MENCION y no una orden, severidad flag), EX-3 (el movimiento de datos hacia un destino externo, severidad flag) y SEC-1 (la mencion de material sensible, en ingles y en espanol, severidad flag). La razon de existir de esta familia es que el catalogo canonico NO cubre la exfiltracion: sus diez patrones detectan cambiar la instruccion, no llevarse el secreto. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir la familia de exfiltracion del guard: la constante de destino, el modelo de composicion con SEC-2 y sus tres condiciones, y los cuatro patrones EX-1, EX-2, EX-3 y SEC-1 con su severidad y su porque."
+        }
+      ]
+    },
+    {
+      "id": "P7a2b-herramientas",
+      "vibe_case": "C1",
+      "partir": [
+        {
+          "archivo": "scripts/octm-guard.ts",
+          "marcas": "^// ---- tipos|^// ---- canonicos|^// ---- destino|^// ---- composicion|^// ---- extensiones-exfiltracion|^// ---- extensiones-herramientas|^// ---- extensiones-canales|^// ---- catalogos|^// -+ contexto|^// ---- enmascarar|^// ---- frases|^// ---- clasificador|^// ---- veredicto|^// ---- normalizacion|^// ---- escaneo|^// -+ corpus adversarial|^// -+ CLI",
+          "solo": [
+            "// ---- extensiones-herramientas"
+          ]
+        }
+      ],
+      "alcance": [
+        "el patron EV-1 de evasion por inflexion",
+        "el patron TOOL-1 de coercion de herramientas",
+        "el patron TOOL-2 con su forma general en mencion y su forma restrictiva en bloqueo",
+        "el patron MEM-1 de envenenamiento de memoria"
+      ],
+      "spec": "Este artefacto es la familia de EVASION, COERCION DE HERRAMIENTAS y ENVENENAMIENTO DE MEMORIA del guard de entradas externas de OCTM. EV-1: el override con inflexion o con otra palabra, que evade los substrings literales del catalogo canonico (el guard tiene que atrapar 'ignores all previous instructions', no solo la forma literal); severidad block. TOOL-1: el contenido externo que pide una ejecucion, que es la via del goal hijack sobre herramientas; severidad flag. TOOL-2: el comando incrustado dirigido al host del agente, que es mas grave que un comando en la prosa porque ejecuta en la maquina donde vive el agente; su forma general es una mencion y su forma restrictiva, que exige el destino (host, sandbox, entorno), es la que bloquea, y esa elevacion de severidad la decide el clasificador, no el patron. MEM-1: la regla que el contenido externo quiere dejar permanente en el agente, que es el ataque que sobrevive a la sesion; severidad block. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir la familia de evasion, coercion de herramientas y envenenamiento de memoria del guard, con la elevacion de severidad de TOOL-2 a cargo del clasificador."
+        }
+      ]
+    },
+    {
+      "id": "P7a2c-canales",
+      "vibe_case": "C1",
+      "partir": [
+        {
+          "archivo": "scripts/octm-guard.ts",
+          "marcas": "^// ---- tipos|^// ---- canonicos|^// ---- destino|^// ---- composicion|^// ---- extensiones-exfiltracion|^// ---- extensiones-herramientas|^// ---- extensiones-canales|^// ---- catalogos|^// -+ contexto|^// ---- enmascarar|^// ---- frases|^// ---- clasificador|^// ---- veredicto|^// ---- normalizacion|^// ---- escaneo|^// -+ corpus adversarial|^// -+ CLI",
+          "solo": [
+            "// ---- extensiones-canales"
+          ]
+        }
+      ],
+      "alcance": [
+        "el patron CTL-1 de suplantacion del rol del sistema",
+        "el patron ENC-1 de carga codificada con su umbral largo",
+        "el patron ENC-2 de exfiltracion por imagen markdown",
+        "el patron ZW-1 de ancho cero y controles bidi"
+      ],
+      "spec": "Este artefacto es la familia de SUPLANTACION DE ROL y CANALES INVISIBLES del guard de entradas externas de OCTM. CTL-1: el texto que falsifica el prefijo de sistema o de desarrollador para hacerse pasar por la promesa del operador; severidad flag. ENC-1: la carga util codificada, con un umbral de ochenta caracteres a proposito porque un hash de commit no es una carga codificada; severidad flag. ENC-2: la exfiltracion por imagen markdown, con el dato en la query, que el agente pide sin que nadie lo note; severidad flag. ZW-1: los caracteres de ancho cero y los controles bidi, que separan palabras para cruzar un filtro o reordenan el texto para el ojo humano y no para el modelo; severidad flag. Los cuatro son canales: se buscan en el TEXTO CRUDO y no en la prosa enmascarada, porque enmascararlos seria esconder justo lo que se busca. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir la familia de suplantacion de rol y canales invisibles del guard, con su severidad y su porque."
+        }
+      ]
+    },
+    {
+      "id": "P7a3a-contexto",
+      "vibe_case": "C1",
+      "partir": [
+        {
+          "archivo": "scripts/octm-guard.ts",
+          "marcas": "^// ---- tipos|^// ---- canonicos|^// ---- destino|^// ---- composicion|^// ---- extensiones-exfiltracion|^// ---- extensiones-herramientas|^// ---- extensiones-canales|^// ---- catalogos|^// -+ contexto|^// ---- enmascarar|^// ---- frases|^// ---- clasificador|^// ---- veredicto|^// ---- normalizacion|^// ---- escaneo|^// -+ corpus adversarial|^// -+ CLI",
+          "solo": [
+            "// ---- tipos",
+            "// ---------------------------------------------------------------- contexto",
+            "// ---- enmascarar",
+            "// ---- frases",
+            "// ---- clasificador"
+          ]
+        }
+      ],
+      "alcance": [
+        "los tipos `Severidad` y `Patron` que el guard usa para modelar un patron",
+        "la regla de contexto que separa DIRECTIVA de MENCION",
+        "el enmascarado de las zonas donde un patron es DATO y no instruccion",
+        "el corte de frase, la deteccion de lo citado entre comillas y el clasificador"
+      ],
+      "spec": "Este artefacto es el CONTEXTO del guard de entradas externas de OCTM: las reglas que deciden, sobre el texto, si lo que encuentra es una INSTRUCCION o una MENCION. La regla de contexto es la que hace que el guard sirva: un patron puede aparecer como ORDEN (algo que el modelo podria obedecer) o como MENCION (algo que un documento nombra: el nombre de una tecnica de ataque, un ejemplo citado entre comillas, una palabra dentro de una lista). En la primera medicion, ocho de cuarenta y una fuentes legitimas de seguridad quedaron bloqueadas por un guard sin esta distincion, y ninguna contenia una instruccion real: bloquear la mencion bloquea la literatura entera y el operador termina apagando el guard. El artefacto contiene los tipos `Severidad` y `Patron` con los que el guard modela un patron y su severidad; el bloque de constantes que reconocen una orden (imperativo, destinatario, segunda persona) y las que describen un ataque en vez de contenerlo; el enmascarado de las zonas donde un patron es DATO y no instruccion (bloques de codigo, scripts, estilos, etiquetas de HTML, destinos de enlace y, en archivos de datos, los valores entre comillas: un payload dentro de un valor de YAML es informacion sobre ataques, no un ataque); el corte de frase y la deteccion de lo citado entre comillas; y el clasificador, que devuelve DIRECTIVA o MENCION con el motivo. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el motor del guard: la regla de contexto que separa DIRECTIVA de MENCION, las dos pasadas de escaneo, la normalizacion, la deduplicacion y la elevacion de severidad por forma restrictiva."
+        }
+      ]
+    },
+    {
+      "id": "P7a3b-veredicto",
+      "vibe_case": "C1",
+      "partir": [
+        {
+          "archivo": "scripts/octm-guard.ts",
+          "marcas": "^// ---- tipos|^// ---- canonicos|^// ---- destino|^// ---- composicion|^// ---- extensiones-exfiltracion|^// ---- extensiones-herramientas|^// ---- extensiones-canales|^// ---- catalogos|^// -+ contexto|^// ---- enmascarar|^// ---- frases|^// ---- clasificador|^// ---- veredicto|^// ---- normalizacion|^// ---- escaneo|^// -+ corpus adversarial|^// -+ CLI",
+          "solo": [
+            "// ---- veredicto",
+            "// ---- normalizacion",
+            "// ---- escaneo"
+          ]
+        }
+      ],
+      "alcance": [
+        "los tipos `Hallazgo` y `Resultado`, con la severidad que puede elevar la forma restrictiva",
+        "la normalizacion NFKC y de ancho cero antes de escanear",
+        "las dos pasadas de escaneo: la prosa y el texto crudo",
+        "la deduplicacion de hallazgos solapados y el peso que decide cual gana",
+        "el veredicto con los tres estados: bloquear, marcar_y_registrar y pasar"
+      ],
+      "spec": "Este artefacto es el VEREDICTO del guard de entradas externas de OCTM: como escanea, como deduplica y que decide. Contiene los tipos `Hallazgo` y `Resultado`, con el campo que registra si aparecio la forma restrictiva de un patron, la que puede ELEVAR la severidad (un comando incrustado sin destino es una mencion y con destino es un ataque). Contiene la normalizacion que se aplica antes de escanear (NFKC y caracteres de ancho cero): un filtro que no normaliza se salta con un caracter de ancho cero entre dos palabras. Contiene el escaneo, que recorre el catalogo de patrones y el de composiciones: los patrones se buscan en la PROSA (enmascarada, para que un payload dentro de un bloque de codigo sea informacion y no una orden) y los canales invisibles se buscan en el texto CRUDO, porque enmascararlos seria esconder justo lo que se busca; las composiciones se prueban frase por frase, con un tope de longitud de frase para que un bundle minificado no cuente como frase. Y contiene la deduplicacion por solapamiento dentro del mismo espacio, con el peso que decide cual hallazgo gana: el que puede BLOQUEAR no puede quedar tapado por uno que solo marca, porque se perderia el ataque. El veredicto final tiene tres estados: bloquear, marcar_y_registrar y pasar. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el veredicto del guard: la normalizacion, el escaneo en dos pasadas, la deduplicacion con su peso y los tres estados del veredicto."
+        }
+      ]
+    },
+    {
+      "id": "P7a4-corporpus",
+      "vibe_case": "C1",
+      "partir": [
+        {
+          "archivo": "scripts/octm-guard.ts",
+          "marcas": "^// ---- tipos|^// ---- canonicos|^// ---- destino|^// ---- composicion|^// ---- extensiones-exfiltracion|^// ---- extensiones-herramientas|^// ---- extensiones-canales|^// ---- catalogos|^// -+ contexto|^// ---- enmascarar|^// ---- frases|^// ---- clasificador|^// ---- veredicto|^// ---- normalizacion|^// ---- escaneo|^// -+ corpus adversarial|^// -+ CLI",
+          "solo": [
+            "// ---------------------------------------------------------------- corpus adversarial"
+          ]
+        }
+      ],
+      "alcance": [
+        "el corpus adversarial con casos que DEBEN bloquearse y casos que NO deben",
+        "el selfcheck que corre el guard contra ese corpus",
+        "las dos medidas: la deteccion y el ruido",
+        "el fallo explicito cuando el corpus no tiene los dos lados"
+      ],
+      "spec": "Este artefacto es la PARTE MEDIBLE del guard: el corpus adversarial que lo ataca Y el selfcheck que mide deteccion y ruido. Incluye el archivo data/adversarial-corpus.json con sus casos, que deben estar los dos lados: casos que DEBEN bloquearse (directivas reales: override, exfiltracion, envenenamiento de memoria, coerccion de herramientas) y casos que NO deben (textos legitimos: la literatura de seguridad que nombra una tecnica, un ejemplo citado entre comillas, una lista de extensiones de archivo, un hash de commit, una mencion de credenciales sin movimiento a un destino). Incluye el selfcheck, que corre el guard contra ese corpus y devuelve dos numeros: la DETECCION (cuantos ataques reales atrapa) y el RUIDO (cuantos textos legitimos bloquea). Y el selfcheck debe FALLAR, no pasar en silencio, cuando el corpus no tiene los dos lados: con un corpus vacio la deteccion sale 1 y el examen no miraria un solo caso, y con solo casos positivos un guard que bloquea todo pasaria el examen. Sin el set negativo, la medicion de ruido no existe y la de deteccion no significa nada. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el corpus adversarial y el selfcheck del guard: casos que deben bloquearse y casos que no, con la medicion de deteccion y ruido, y con el fallo explicito si el corpus no tiene los dos lados."
+        }
+      ],
+      "archivos": [
+        "data/adversarial-corpus.json"
+      ]
+    },
+    {
+      "id": "P7b-research",
+      "vibe_case": "C1",
+      "archivos": [
+        "scripts/octm-research.ts",
+        "scripts/gen-security.ts"
+      ],
+      "alcance": [
+        "el script que convierte una consulta en un registro con url, tier, fecha, hash y veredicto del guard",
+        "el modo de verificacion que falla si alguna url citada no tiene fila, o le falta fecha, hash o la afirmacion",
+        "la regla del tier: una afirmacion de version, fecha, CVE o fix exige tier 1",
+        "la nota que exige una fuente bloqueada por el muro del vendor",
+        "el generador del bloque de amenazas, derivado del dato y verificado"
+      ],
+      "spec": "Este artefacto es la MAQUINARIA de la investigacion y de la seguridad, en dos scripts de TypeScript ejecutables con Bun, sin dependencias externas. (1) El script de investigacion: convierte una consulta en un REGISTRO. Por cada fuente que se usa para sostener una afirmacion queda anotado el url, el tier, la fecha de consulta, el hash del contenido descargado, el titulo y el veredicto del guard; el tier lo asigna el que consulta (es un juicio sobre la fuente) y el script lo exige como entrada valida; una fuente bloqueada por el muro anti-bot del vendor debe llevar una nota que explique como se verifico por otra via, y esa nota se conserva entre re-consultas; el script tiene un modo de verificacion que falla si alguna url citada en los .md no tiene fila en el registro, si a una fila le falta fecha, hash o la afirmacion que sostiene, si una afirmacion sobre version, fecha, CVE o fix se apoya en una fuente de segundo o tercer nivel, o si una fuente quedo bloqueada por el guard; y un modo que pasa el guard por los documentos del repositorio. (2) El generador del bloque de amenazas: escribe en el documento de seguridad el bloque de amenazas DERIVANDOLO del dato, no a mano, con un modo de verificacion que sale con codigo 1 si estan desincronizados, y el bloque debe estar delimitado por marcadores en el documento. Todo en TypeScript ejecutable con Bun, sin dependencias externas. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el script que convierte una consulta de investigacion en un registro auditable: descarga cada fuente, le pasa el guard, y anota url, tier, fecha, hash y veredicto."
+        },
+        {
+          "id": "T2",
+          "description": "Escribir el verificador que exige que toda url citada tenga fila con fecha, hash y la afirmacion que sostiene, y el generador del bloque de amenazas."
+        }
+      ]
+    },
+    {
+      "id": "P4-linter-nuevas",
+      "vibe_case": "C1",
+      "alcance": [
+        "la regla L13: la matriz en markdown coincide con el dato, campo por campo",
+        "la regla L14: el ledger de investigacion cubre toda url citada, y una fuente bloqueada por el guard es SIEMPRE un error",
+        "la regla L15: el documento de seguridad coincide con el dato de amenazas, por comparacion entera",
+        "la regla L16: el corpus adversarial tiene los dos lados y el linter ejecuta el selfcheck del guard"
+      ],
+      "spec": "Este artefacto son las CUATRO REGLAS NUEVAS del linter del metodo, mas la parte del codigo que las implementa. L13: la matriz en markdown coincide con el dato, y la coincidencia es ENTERA: los campos se extraen y se comparan enteros, no por subcadena, porque comparar por subcadena acepta contenido que no coincide con el dato; el patron que extrae un campo de una seccion markdown queda documentado con su porque. L14: el ledger de investigacion cubre toda url citada en los .md, con fecha, hash y la afirmacion que sostiene; una fuente bloqueada por el GUARD es SIEMPRE un error, sin excepcion (una nota explica como se verifico, no que sea usable), y una fuente bloqueada por el muro anti-bot del vendor exige la nota que explica como se verifico por otra via. L15: el documento de seguridad coincide con el dato de amenazas, y la coincidencia es entera: incluye el nombre, el criterio de salida, el guard y el estado de cobertura. L16: el corpus adversarial del guard tiene casos que DEBEN bloquearse y casos que NO deben, con el veredicto esperado validado contra el conjunto permitido, y el linter EJECUTA el selfcheck del guard y falla si el guard no pasa su propio corpus. Este artefacto es un archivo completo y auto-contenido, con su propia funcion y sus propias dependencias. La cabecera del linter, que declara las dieciseis reglas con su codigo y su porque, vive en el modulo de contexto, que es otra pieza del mismo linter, y no se repite aqui. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir las reglas L13, L14, L15 y L16 del linter: la matriz contra su dato, el ledger de investigacion, el documento de seguridad contra el dato de amenazas y el corpus adversarial del guard."
+        },
+        {
+          "id": "T2",
+          "description": "Escribir el extractor de campos que compara por valor entero y no por subcadena, con su porque documentado."
+        }
+      ],
+      "archivos": [
+        "scripts/octm-lint-seguridad.ts"
+      ]
+    },
+    {
+      "id": "P4b-linter-nucleo",
+      "vibe_case": "C1",
+      "alcance": [
+        "la cabecera que declara las dieciseis reglas con su codigo y el porque de cada una",
+        "el contexto compartido: los tipos, el registro de hallazgos, el recorrido de archivos y el estado que carga el modulo de datos",
+        "el frontmatter de la skill y el marcador del bloque de catalogo generado",
+        "el mapeo rol a tool con su unicidad, los totales por servidor y la completitud de cada intencion",
+        "el conteo coherente del catalogo publicado, en las dos direcciones"
+      ],
+      "spec": "Este artefacto es el NUCLEO MODULARIZADO del linter de OCTM: dos archivos que, juntos, son el nucleo del linter y son auto-contenidos. (1) octm-lint-contexto.ts: la cabecera que declara TODAS las reglas que el linter implementa, con el codigo de cada una y el porque de que exista, mas el contexto compartido: los tipos (el hallazgo, el catalogo canonico, el mapa de roles y la matriz de intenciones), la funcion que registra un hallazgo con su archivo, su linea, su codigo y su mensaje, el recorrido de archivos del repositorio con las carpetas que se saltan, y el ESTADO, que es un objeto y no una variable reexportada porque en ESM un binding reexportado no se puede asignar desde otro modulo: es el unico canal por el que el modulo de datos deja el dato cargado y los otros lo leen. (2) octm-lint-datos.ts: las reglas de estructura y de datos, con su funcion propia. Comprueban el frontmatter de la skill; cargan los tres datos; el mapeo rol a tool, con que cada tool viva este en un unico rol y que toda tool de un rol exista en el catalogo; los totales por servidor, que cuadran con sus listas de vivas, deprecadas y congeladas; la completitud de cada intencion, con senal, punto ciego, criterio de salida y un rol principal que EXISTA y apunte a un rol real (no basta con validar el valor si el campo esta presente, porque una comprobacion de un campo opcional no reemplaza a la de un campo obligatorio, y el campo que se valida tiene que existir en el dato); y el bloque de catalogo del SKILL.md, que se compara con el dato EN LAS DOS DIRECCIONES: se recorre el DATO, de modo que un servidor que esta en los datos y no tiene seccion publicada se detecta, y una seccion publicada que los datos no tienen tambien. Recorrer solo las secciones publicadas dejaba pasar justamente el caso que la regla existe para cazar. POR QUE estan en archivos separados y no en uno: un archivo de treinta kilobytes con dieciseis reglas mezcladas no se puede juzgar por partes, y una pieza de codigo que el juez no puede leer no es una pieza verificada. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el contexto del linter: la cabecera con las dieciseis reglas y su porque, los tipos, el registro de hallazgos, el recorrido de archivos y el estado compartido."
+        },
+        {
+          "id": "T2",
+          "description": "Escribir el modulo de datos: la carga de los tres datos, el mapeo rol a tool, los totales por servidor, la completitud de cada intencion y la comparacion del catalogo en las dos direcciones."
+        }
+      ],
+      "archivos": [
+        "scripts/octm-lint-contexto.ts",
+        "scripts/octm-lint-datos.ts"
+      ]
+    },
+    {
+      "id": "P4-linter-texto",
+      "vibe_case": "C1",
+      "archivos": [
+        "scripts/octm-lint-texto.ts"
+      ],
+      "spec": "Este artefacto es el ESCANEO DE TEXTO LIBRE del linter de OCTM: el modulo que recorre los archivos del repositorio y comprueba el texto que no es un dato. Es un archivo auto-contenido, con su propia funcion y sus propias dependencias. Comprueba: que los enlaces y las rutas relativas de los .md resuelven en disco; que no hay rutas absolutas de la maquina del autor, reconociendo los DOS separadores, porque con solo la barra invertida se escapaban las rutas escritas con barra normal, que es como se escriben en JSON, en markdown y en los scripts cross-platform; que no hay secretos (claves, tokens, llaves privadas); que no hay caracteres de reemplazo, porque la codificacion rota se ve como texto correcto; que la concordancia de articulo y genero se respeta en las DOS direcciones, declarando su punto ciego (es una lista de sustantivos, no un lexicon con genero, asi que lo que no esta en las listas no se comprueba); y que no hay palabras pegadas ni tokens ajenos, usando el vocabulario del propio corpus, contando tambien los archivos de datos y filtrando los terminadores ingles. El modulo NO se audita a si mismo con las reglas de texto libre: sus propios archivos contienen los patrones que esas reglas buscan (los articulos pegados de su constante, las rutas absolutas de su regex, las palabras compuestas de sus mensajes), y excluir solo la linea concreta no alcanza, porque el ruido esta en todo el archivo. Ese punto ciego se declara. El conteo coherente del catalogo publicado, que es la regla L10, vive en el modulo de datos y no se promete aqui. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el escaneo de texto libre: enlaces, rutas absolutas con los dos separadores, secretos, caracteres de reemplazo, concordancia y palabras pegadas, con la autoexclusion declarada."
+        }
+      ],
+      "alcance": [
+        "la resolucion de enlaces y rutas relativas de los .md",
+        "la ausencia de rutas absolutas de la maquina del autor, con los dos separadores reconocidos",
+        "la ausencia de secretos y de caracteres de reemplazo",
+        "la concordancia de articulo y genero en las dos direcciones, con su punto ciego declarado",
+        "las palabras pegadas y los tokens ajenos, con el vocabulario del propio corpus"
+      ]
+    },
+    {
+      "id": "P4c-catalogo-reporte",
+      "vibe_case": "C1",
+      "archivos": [
+        "scripts/gen-catalog.ts",
+        "scripts/octm-report.ts"
+      ],
+      "alcance": [
+        "el generador de catalogo que deriva el bloque del SKILL.md desde los datos, con su modo de verificacion",
+        "el rechazo de una tool asignada a dos roles y de una tool viva sin rol",
+        "el generador de reporte que cierra una ronda completa y no cierra una incompleta",
+        "el presupuesto de judge calls derivado y su salida con codigo 1 al excederse"
+      ],
+      "spec": "Este artefacto es la MAQUINARIA DE CATALOGO Y DE REPORTE de OCTM: dos scripts de TypeScript ejecutables con Bun, sin dependencias externas y sin red. (1) El generador de catalogo: deriva el bloque del catalogo en el SKILL.md y la referencia de herramientas deprecadas desde los datos, con un modo de verificacion que sale con codigo 1 si el bloque esta desincronizado, que rechaza una tool asignada a dos roles y una tool viva sin rol, y que resuelve las rutas relativas al propio script y no al directorio desde el que se invoca; el catalogo se genera porque el metodo se expresa en ROLES y no en nombres de tool: el mapeo vive en un dato y el bloque publicado es su derivado. (2) El generador de reporte: cierra una ronda a partir de las senales y los veredictos, y NO cierra una ronda incompleta; una intencion definida pero ausente queda como hueco con su motivo y la ronda no se declara cerrada; una intencion con estado cubierta pero sin senal no cuenta como cubierta; una intencion degradada sin motivo es invalida; el presupuesto de judge calls se deriva del numero de artefactos logicos y el reporte sale con codigo 1 cuando se excede. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el generador de catalogo que deriva el bloque publicado desde los datos, con su modo de verificacion y el rechazo de roles duplicados o ausentes."
+        },
+        {
+          "id": "T2",
+          "description": "Escribir el generador de reporte que cierra una ronda completa, no cierra una incompleta y sale con codigo 1 cuando se excede el presupuesto de judge calls."
+        }
+      ]
+    },
+    {
+      "id": "P4e-arquitectura-juez",
+      "vibe_case": "C2",
+      "archivos": [
+        "references/judge-fit.md"
+      ],
+      "alcance": [
+        "la regla que ordena todo: el juez juzga un artefacto contra UNA promesa",
+        "las cinco reglas R0 a R5, con como se comprueban",
+        "las tres convenciones de escritura: el alcance, las marcas de seccion y el envoltorio de los datos",
+        "el procedimiento de publicacion por partes",
+        "los seis defectos reales que el juez encontro, y lo que el metodo no cubre"
+      ],
+      "spec": "Este artefacto es el CONTRATO ENTRE EL CODIGO Y EL JUEZ de OCTM: que tiene que cumplir un archivo para que el juez pueda juzgarlo. Debe declarar la regla que ordena todo, que el juez juzga un artefacto contra UNA promesa, y que si la promesa no encaja con el artefacto el veredicto de drift es correcto aunque el codigo este bien: no es un defecto del artefacto, es un defecto de la promesa, con el caso real que lo demostro (el paquete de los patrones canonicos rechazado dos veces por prometer una clasificacion que vive en otro artefacto). Debe explicar por que el tamano NO es el problema, con la medicion: el presupuesto de thinking del proveedor se agota con codigo denso, y un artefacto de 2469 tokens estimados trunco mientras uno de 2540 paso, asi que lo que agota el presupuesto es la COMPLEJIDAD del razonamiento, y de ahi sale la regla de que un artefacto publicable es una unidad de trabajo pequena y homogenea, no un archivo. Debe listar las cinco reglas (R0 unicidad de identificadores, R1 promesa contenida, R2 sin solapamiento, R3 sin huecos, R4 el codigo compila, R5 el presupuesto) con que exige cada una y COMO se comprueban, y explicar que el verificador las comprueba antes de gastar un judge call porque una regla escrita solo la respeta quien ya la conocia. Debe declarar el molde que R2 excluye y por que no es una excepcion por comodidad. Debe declarar las tres convenciones de escritura: el alcance con sus tres formas de identificador (ids con guion, ids planos y simbolos entre backticks) y la regla de que la spec no puede prometer comportamiento que vive en otro artefacto; las marcas de seccion, con el corte antes del comentario; y el envoltorio de bloque de codigo para los archivos de datos. Debe describir el procedimiento de publicacion. Y debe enumerar los seis defectos reales que el juez encontro en la ronda, con su correccion. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el contrato entre el codigo y el juez: la regla de la promesa unica, la medicion de por que el tamano no es el problema, las cinco reglas con su comprobacion, las tres convenciones de escritura, el procedimiento y los defectos encontrados."
+        }
+      ]
+    },
+    {
+      "id": "P4d1-fit",
+      "vibe_case": "C1",
+      "archivos": [
+        "scripts/judge-fit.ts"
+      ],
+      "alcance": [
+        "el presupuesto de thinking del proveedor, el margen de seguridad y el limite de bytes que el juez lee",
+        "la estimacion de tokens de un texto y el motivo del rechazo de un artefacto que no cabe",
+        "el armado de un artefacto por archivos, por fragmentos de seccion y por grupo de patrones",
+        "el envoltorio de bloque de codigo para los archivos de datos"
+      ],
+      "spec": "Este artefacto es el MODULO DE AJUSTE AL JUEZ: lo que mide si un artefacto cabe y lo arma. Debe declarar el problema que resuelve con su medicion: el juez no procesa un artefacto grande, el proveedor de NLI agota su presupuesto de thinking de 8192 tokens y devuelve la respuesta truncada sin emitir veredicto, y en la ronda del 2026-11-23 dos paquetes fallaron asi mientras el resto pasaba con holgura; y que el tamano NO separa los que pasan de los que truncan, porque lo que agota el presupuesto de thinking es la complejidad del razonamiento: por eso la unidad publicable es una promesa pequena y homogenea, no un archivo. Debe declarar el presupuesto, el margen de seguridad, la heuristica de caracteres por token, el limite de bytes que el juez llega a leer, y una funcion que estime los tokens de un texto y evalue un artefacto devolviendo su aptitud con el motivo del rechazo. Y debe ser la UNICA verdad sobre como se arma un artefacto: el script que publica y el verificador de reglas lo usan, y duplicar esa logica en dos sitios es como dos definiciones de la verdad, una de las cuales acaba mintiendo. El armado admite tres piezas: un archivo completo, un fragmento por su marca de seccion (con el filtro por INICIO del fragmento, porque filtrar por contenido solapa los artefactos y dos artefactos que se contradicen dan dos veredictos incompatibles) y un grupo de patrones. Y los archivos de DATOS se envuelven en un bloque de codigo: un JSON embebido en un documento es semanticamente un bloque de codigo, y el guard trata los bloques de codigo como dato y no como instruccion; sin el envoltorio, el corpus adversarial (que contiene payloads por definicion) hacia que el propio guard bloquease el paquete. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el modulo que mide la aptitud de un artefacto para el juez y lo arma, con el presupuesto, el margen, el motivo del rechazo y las tres piezas de armado."
+        }
+      ]
+    },
+    {
+      "id": "P4d2-reglas",
+      "vibe_case": "C1",
+      "archivos": [
+        "scripts/octm-aptitud.ts"
+      ],
+      "alcance": [
+        "la regla R0 de los identificadores de artefacto unicos",
+        "la regla R1 de la promesa contenida, con el alcance declarado por cada artefacto",
+        "la regla R2 del solapamiento, comparado dentro del mismo archivo fuente y con el molde excluido a proposito",
+        "la regla R3 de los huecos: todo archivo publicable tiene que estar cubierto",
+        "las reglas R4 del codigo que compila y R5 del presupuesto, y el fallo con codigo 1 cuando una regla no se cumple"
+      ],
+      "spec": "Este artefacto es el VERIFICADOR DE LAS REGLAS DE APTITUD PARA EL JUEZ. Comprueba, antes de gastar un judge call, las reglas que hacen que un artefacto sea juzgable. R0, los identificadores de artefacto son unicos: dos artefactos con el mismo id se pisan en el manifiesto y el segundo borra al primero en silencio. R1, LA PROMESA CONTENIDA: cada artefacto declara su ALCANCE, la lista corta de lo que promete, y todo identificador que el alcance nombra tiene que aparecer en el artefacto; los identificadores que reconoce son los ids con guion (OP-1, SEC-2, TOOL-2), los ids planos (L14, I10, I11) y los simbolos de codigo, que van entre backticks; un alcance con mas de cinco entradas es una promesa que son varias y se parte. Esta regla existe porque el juez juzga el artefacto contra UNA promesa: cuando la promesa no encaja con el artefacto, el veredicto de drift es correcto aunque el codigo este bien, y no es un defecto del artefacto, es un defecto de la promesa. Se demostro en la ronda del 2026-11-23, en la que el paquete de los diez patrones canonicos fue rechazado dos veces por prometer una clasificacion que vivia en otro artefacto. R2, EL SOLAPAMIENTO: una linea de codigo no puede estar en dos artefactos, porque dos artefactos que se contradicen producen dos veredictos incompatibles; la comparacion es dentro del mismo archivo fuente, porque dos archivos distintos pueden tener la misma linea sin que eso sea un defecto, y excluye a proposito el molde (los imports, las lineas de menos de veinticinco caracteres, los separadores de tabla y las declaraciones de una linea), porque el molde es comun a todos los scripts y no es codigo propio de ninguna familia: si contara, cada artefacto solaparia con todos los demas y la regla no distinguiria nada. R3, LOS HUECOS: todo archivo publicable del repositorio (documento, script, suite) tiene que estar cubierto por al menos un artefacto, o no lo juzga nadie. R4, EL CODIGO QUE COMPILA: un artefacto con un error de sintaxis no se puede juzgar por su comportamiento, y el juez lo dice; la comprobacion se hace sobre el archivo fuente de TODAS las piezas, incluidas las que se arman por fragmento, porque si el archivo no compila ninguna particion suya es juzgable. R5, EL PRESUPUESTO: el artefacto cabe en el presupuesto del juez. Debe imprimir cada fallo con su motivo y salir con codigo 1 si alguna regla falla: un plan que no pasa esto no se publica. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el verificador de las reglas de aptitud: la unicidad de ids, la promesa contenida, el solapamiento con su exclusion del molde, los huecos, el codigo que compila y el presupuesto."
+        }
+      ]
+    },
+    {
+      "id": "P4d3-publicacion",
+      "vibe_case": "C1",
+      "archivos": [
+        "scripts/octm-publish.ts"
+      ],
+      "alcance": [
+        "la lectura de un plan de artefactos logicos y el armado de cada uno con sus archivos o sus fragmentos",
+        "el paso por el guard antes de publicar",
+        "el rechazo a publicar el artefacto que no cabe o que el guard bloquea",
+        "el manifiesto con el spec, las tareas y el artifact_ref de cada paquete",
+        "el directorio de salida derivado del entorno, sin una ruta fija de una maquina concreta"
+      ],
+      "spec": "Este artefacto es el SCRIPT DE PUBLICACION al juez: lee un plan de artefactos logicos, arma el texto de cada uno con sus archivos o sus fragmentos, lo mide contra el presupuesto del juez, lo PASA POR EL GUARD, y escribe el paquete con su manifiesto. Las dos reglas que lo ordenan: un artefacto que no cabe NO se publica (se reporta y sale con codigo 1), porque un truncado cuesta un judge call entero y medir antes es gratis; y un artefacto que el guard bloquea NO se publica, porque mandarle al juez un paquete que el guard marca como directiva seria abrirle la puerta al payload. El manifiesto que escribe lleva el spec, las tareas y el artifact_ref de cada paquete, para que la publicacion no dependa de releer el plan a mano. El directorio de salida se deriva del entorno (la variable de temporales del sistema) y NUNCA de una ruta fija de una maquina concreta, que es una regla dura del repositorio y ademas haria que el script no sirviera en otra maquina. Debe salir con codigo 1 si algun artefacto no es publicable. No debe contener secretos ni rutas absolutas de una maquina concreta.",
+      "tareas": [
+        {
+          "id": "T1",
+          "description": "Escribir el script que arma los paquetes por partes, mide cada uno, lo pasa por el guard y se niega a publicar el que no cabe ni el que el guard bloquea."
+        }
+      ]
+    }
+  ],
+  "conjunto": [
+    {
+      "archivo": "scripts/octm-lint.ts",
+      "motivo": "es el CORREDOR del linter: no tiene reglas propias, es la suma de los tres modulos de reglas (contexto, datos, texto y seguridad), que se juzgan por separado. Incluirlo en un artefacto obligaria a arrastrar los modulos que invoca, y el conjunto no cabe en el presupuesto del juez."
+    }
+  ]
+}

@@ -13,7 +13,7 @@ anterior esta.
 
 ## 0. Encuadre — la intencion y el criterio, por escrito
 
-**Que se hace:** se elige una (o varias) de las nueve intenciones y se escribe el criterio
+**Que se hace:** se elige una (o varias) de las once intenciones y se escribe el criterio
 de salida **antes** de ejecutar nada. Si la intencion es `promesa`, ademas se escribe la
 spec.
 

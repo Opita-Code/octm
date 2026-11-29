@@ -327,6 +327,8 @@ bun run skills/octm/scripts/octm-research.ts --batch <fuentes.txt> # consulta fu
 bun run skills/octm/scripts/octm-research.ts --check  # el ledger cubre toda url citada
 bun run skills/octm/scripts/octm-report.ts --plantilla             # esqueleto de senales
 bun run skills/octm/scripts/octm-report.ts --signals senales.json # veredicto de salida
+bun run skills/octm/scripts/octm-aptitud.ts --plan <plan.json>   # comprueba las reglas de aptitud del juez
+bun run skills/octm/scripts/octm-publish.ts --plan <plan.json> --out <dir> # arma y mide los paquetes
 bun test                                           # la autovalidacion del metodo
 ```
 
@@ -374,4 +376,7 @@ documento de seguridad contra su dato y el corpus adversarial del guard.
   verifico aqui y que solo esta documentado.
 - `references/pipeline.md` — las siete fases en detalle, con presupuestos y trampas.
 - `references/judge-calibration.md` — como calibrar un juez antes de confiar en el.
+- `references/judge-fit.md` — la arquitectura apta para el juez: las reglas R0 a R5, las
+  convenciones de escritura (el alcance, las marcas de seccion, el envoltorio de los
+  datos) y el procedimiento de publicacion por partes.
 - `references/deprecated-tools.md` — tools retiradas: no se invocan.

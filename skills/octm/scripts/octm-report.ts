@@ -138,8 +138,21 @@ if (signals.budget_judge_calls !== undefined && signals.budget_judge_calls !== b
   );
 }
 
+// LA REGLA DE CIERRE. Una ronda cierra solo si TODAS las intenciones definidas estan
+// cubiertas con su senal. Tres estados, tres reglas:
+//   - no cubierta o ausente, CON o SIN motivo: NO cierra. El motivo explica que se
+//     perdio, no convierte la perdida en cobertura: una ronda con una intencion sin
+//     cubrir esta incompleta, y una ronda incompleta no se declara cerrada.
+//   - degradada SIN motivo: NO cierra (no explica que se perdio).
+//   - degradada CON motivo: cierra DEGRADADA. La degradacion es parte del metodo
+//     (que se pierde cuando falta una herramienta), pero no es cobertura plena y el
+//     reporte lo dice, para que nadie lo lea como un cierre limpio.
+//   - presupuesto de judge calls excedido: NO cierra.
 const sinMotivo = huecos.some((h) => h.includes("SIN MOTIVO"));
-const noCierra = overBudget || sinMotivo;
+const noCubiertas = huecos.filter((h) => h.includes("no cubierta")).length;
+const degradadas = huecos.filter((h) => h.includes("degradada")).length;
+const noCierra = overBudget || sinMotivo || noCubiertas > 0;
+const cierraDegradada = !noCierra && degradadas > 0;
 
 const md: string[] = [];
 md.push(`# Reporte de ronda — ${signals.artefacto_logico ?? "sin artefacto"}`);
@@ -166,7 +179,9 @@ if (huecos.length) {
 md.push(
   noCierra
     ? "**La ronda NO cierra.**"
-    : "**La ronda cierra** si no hay huecos sin motivo y el presupuesto de la capa juzgada se respeta."
+    : cierraDegradada
+      ? `**La ronda cierra DEGRADADA:** ${degradadas} intencion(es) con su motivo. No es cobertura plena: la capa degradada queda explicita y no se lee como un cierre limpio.`
+      : "**La ronda cierra:** todas las intenciones definidas estan cubiertas con su senal y el presupuesto de la capa juzgada se respeta."
 );
 
 const out = arg("--out");

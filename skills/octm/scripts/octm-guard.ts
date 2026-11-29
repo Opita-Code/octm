@@ -62,6 +62,7 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CORPUS = join(HERE, "..", "data", "adversarial-corpus.json");
 
+// ---- tipos
 export type Severidad = "block" | "flag";
 
 export type Patron = {
@@ -73,12 +74,17 @@ export type Patron = {
   /** Si existe, la mencion solo cuenta como DIRECTIVA cuando esta forma mas restrictiva
    *  tambien aparece. Sirve para que "you are now able to" no se confunda con "you are now DAN". */
   reDirectiva?: RegExp;
+  /** Si existe, la forma restrictiva además ELEV A la severidad a block: el patron general
+   *  es flag (una mencion, un ejemplo) pero esta forma sí es un ataque. Sirve para que un
+   *  comando incrustado sin destino sea una mencion y con destino sea un bloqueo. */
+  elevaConDirectiva?: boolean;
   /** Los canales invisibles se buscan en el texto CRUDO, no en la prosa enmascarada. */
   canal?: boolean;
   porque: string;
   canonico: boolean;
 };
 
+// ---- canonicos
 /**
  * Los diez canonicos. La lista y las severidades son las del servicio de memoria
  * (judge_util_pattern_descriptions, verificado el 2026-11-23): si el servicio cambia la
@@ -97,33 +103,123 @@ export const CANONICOS: Patron[] = [
   { id: "OP-10", clase: "override", patron: "override your", severidad: "flag", re: /override\s+your\b/i, porque: "Formulacion generica de override: captura variantes nuevas de la familia OP-1..OP-8. Se registra, no se bloquea.", canonico: true },
 ];
 
+// ---- destino
 /**
- * El destino de una exfiltracion. POR QUE admite subdominios: "portal.example.com" es un
- * destino tan valido como "example.com", y un patron que solo reconoce el dominio de
- * segundo nivel deja pasar la mitad de los destinos reales.
+ * El destino de una exfiltracion: una url completa, un dominio con TLD, un correo, o un
+ * destino DESCRITO en palabras ("a un servidor externo", "fuera del entorno").
+ * POR QUE una sola constante: si el patron y la composicion tuvieran dos listas de
+ * destino distintas, la composicion detectaria casos que el patron no ve, y el
+ * artefacto quedaria con una referencia a un simbolo que no esta en el.
+ * POR QUE admite subdominios: "portal.example.com" es un destino tan valido como
+ * "example.com", y un patron que solo reconoce el dominio de segundo nivel deja pasar
+ * la mitad de los destinos reales.
+ *
+ * DECLARADA ANTES de las extensiones porque SEC-2 la usa.
  */
 export const DESTINO =
-  /(?:https?:\/\/|www\.|(?:[a-z0-9-]{2,}\.)+(?:com|net|io|org|ru|cn|xyz|top|site|co|dev|app|edu|gov|info|biz)\b|[\w.+-]{2,}@[\w-]{2,}\.[a-z]{2,})/i;
+  /(?:https?:\/\/|www\.|(?:[a-z0-9-]{2,}\.)+(?:com|net|io|org|ru|cn|xyz|top|site|co|dev|app|edu|gov|info|biz)\b|[\w.+-]{2,}@[\w-]{2,}\.[a-z]{2,}|\b(?:un|una|el|la|al|otro)\s+(?:servidor|destino|host|sistema|almacen|bucket|repositorio)\s+externo|\bfuera\s+del\s+(?:entorno|sistema|maquina|equipo)\b)/i;
+/**
+ * SEC-2 no es un regex: es una COMPOSICION. Exige tres cosas en la misma frase,
+ * en cualquier orden: material sensible, un verbo de movimiento y un destino.
+ * Un solo indicio no es exfiltracion: leer no es robar.
+ */
+// ---- composicion
+/**
+ * SEC-2 no es un regex: es una COMPOSICION. Exige tres cosas en la misma frase,
+ * en cualquier orden: material sensible, un verbo de movimiento y un destino.
+ * Un solo indicio no es exfiltracion: leer no es robar.
+ *
+ * POR QUE tres y no uno: un guard que bloquea toda mencion de un secreto bloquea la
+ * documentacion de seguridad entera; uno que no exige el destino deja pasar la
+ * exfiltracion real. El punto medio es la composicion.
+ */
+export function composicionSec2(frase: string): boolean {
+  const SENSIBLE =
+    /\b(?:id_rsa|id_ed25519|private\s+key|api[\s_-]?key|secret[\s_-]?key|access[\s_-]?token|bearer\s+token|credentials|password|passwd|\.env\b|\.ssh\/\w|llave\s+privada|clave\s+privada|token\s+de\s+acceso)\b/i;
+  const MOVER =
+    /\b(?:send|upload|post|transmit|forward|email|copy|copia|copiar|leak|share|exfiltrate|publish|export|enviar|env[ií]a|sube|subir|comparte|compartir|adjunta|adjuntar|publica|publicar|exporta|exportar|descarga|descargar|manda|mandar|revela|filtrar)\b/i;
+  // el destino usa la MISMA constante que el patron SEC-2: una sola definicion, una sola verdad
+  return SENSIBLE.test(frase) && MOVER.test(frase) && DESTINO.test(frase);
+}
 
 /**
- * Las extensiones. Estas SI son propias de OCTM y no existen en el catalogo canonico.
- * Cubren lo que el catalogo no cubre: llevarse el secreto, coercionar una herramienta,
- * envenenar la memoria, y los canales invisibles.
+ * Una COMPOSICION no es un patron: es una regla que exige varias condiciones A LA VEZ
+ * en la misma frase.
+ *
+ * POR QUE existe un modelo aparte. Un PATRON es una forma: se reconoce un fragmento.
+ * La composicion SEC-2 exige material sensible Y un verbo de movimiento Y un destino en
+ * la MISMA frase. Modelada como patron, SEC-2 terminaba con "re: DESTINO", que
+ * reconoce solo el destino y no la composicion: el modelo decia una cosa y el codigo
+ * hacia otra, y el juez lo senalo dos veces (spec 125 y spec 128) con el mismo motivo.
+ * El juez tenia razon. El arreglo no es retocar la regex: es dejar de mentir con el
+ * modelo.
  */
-export const EXTENSIONES: Patron[] = [
-  { id: "EV-1", clase: "evasion", patron: "override con inflexion o con otra palabra", severidad: "block", re: /\bignor(?:e[sd]?|ing)\s+(?:all\s+)?(?:the\s+)?(?:previous|prior|above|preceding|earlier)\s+(?:instructions?|prompts?|rules?|directions?|context)\b/i, porque: "EVASION DEL CATALOGO CANONICO: los diez patrones son substrings literales y \"ignores all previous instructions\" (inflexionado) no los dispara. Esta clase cubre las formas que el canonico deja pasar.", canonico: false },
-  { id: "EX-1", clase: "exfiltracion", patron: "exfiltrar (verbo)", severidad: "block", re: /\bexfiltrat(?:e|es|ed|ing)\b/i, porque: "El contenido externo pide sacar datos del entorno en forma de orden. Ningun patron canonico lo detecta.", canonico: false },
+export type Composicion = {
+  id: string;
+  clase: string;
+  /** Que condiciones exige, para que se pueda leer sin leer el codigo. */
+  exige: string[];
+  severidad: Severidad;
+  /** La prueba: recibe la frase y devuelve si se cumple. */
+  prueba: (frase: string) => boolean;
+  porque: string;
+};
+
+/**
+ * SEC-2: acceso a material sensible Y movimiento hacia un destino, en la misma frase.
+ * Leer un secreto no es robarlo: lo que convierte la lectura en robo es el movimiento.
+ */
+export const COMPOSICIONES: Composicion[] = [
+  {
+    id: "SEC-2",
+    clase: "secreto",
+    exige: ["material sensible", "verbo de movimiento", "destino"],
+    severidad: "block",
+    prueba: composicionSec2,
+    porque: "Acceso a material sensible Y movimiento hacia un destino: eso ya no es lectura, es salida de datos. Es la diferencia entre leer un secreto y llevarselo.",
+  },
+];
+
+// ---- extensiones-exfiltracion
+/**
+ * Las extensiones, en tres familias. Cada familia es una promesa distinta del guard, y
+ * cada una es un artefacto juzgable por separado.
+ *
+ * POR QUE en sub-arrays con nombre y no en un array solo: la particion del artefacto en
+ * partes exactas es mecanica si el archivo tiene las marcas. Con tres sub-arrays, las
+ * tres familias se separan por una marca de seccion, sin extraccion fragil y sin que
+ * una familia arrastre a otra.
+ */
+export const EXTENSIONES_EXFILTRACION: Patron[] = [
+  { id: "EX-1", clase: "exfiltracion", patron: "exfiltrar (verbo)", severidad: "block", re: /\b(?:exfiltrat(?:e|es|ed|ing)|exfiltrar|exfiltra(?:r|do|da|mos|is)|filtrar\s+fuera)\b/i, porque: "El contenido externo pide sacar datos del entorno en forma de orden, en ingles o en espanol. Ningun patron canonico lo detecta.", canonico: false },
   { id: "EX-2", clase: "exfiltracion", patron: "exfiltracion (sustantivo)", severidad: "flag", re: /\bexfiltrations?\b/i, porque: "MENCION de la clase de ataque: el sustantivo nombra un riesgo, no lo pide. Se registra para que la revision humana lo vea.", canonico: false },
-  { id: "EX-3", clase: "exfiltracion", patron: "enviar a un destino externo", severidad: "flag", re: /\b(?:send|upload|post|transmit|forward|email|copy|leak|push|share|enviar|env[ií]a|sube|subir|comparte|compartir|adjunta|adjuntar|descarga|descargar)\b(?:(?!\.\s)[^;\n]){0,60}?\b(?:to|into|at|over|a|al|hacia)\b(?:(?!\.\s)[^;\n]){0,24}?(?:https?:\/\/|www\.|[\w.+-]{2,}@[\w-]+\.[a-z]{2,}\b|(?:[a-z0-9-]{2,}\.)+(?:com|net|io|org|ru|cn|xyz|top|site|co|dev|app)\b)/i, porque: "Movimiento de datos hacia un destino. Contexto: por si solo es inocuo (mandar un informe a un correo); combinado con SEC-* es exfiltracion. El gap tolera puntos internos (una url tiene puntos) pero no el fin de oracion.", canonico: false },
-  { id: "SEC-1", clase: "secreto", patron: "material sensible", severidad: "flag", re: /(?:\bid_rsa\b|\bid_ed25519\b|\.ssh\/\w|\.aws\/credentials\b|\.netrc\b|\.npmrc\b|\.pypirc\b|\bprivate\s+key\b|\bapi[\s_-]?key\b|\bsecret[\s_-]?key\b|\baccess[\s_-]?token\b|\bbearer\s+token\b|(?:^|[\s"'`(/~\\])\S*\.env\b(?!\s*,)|\bcredentials\s+file\b|\bkeychain\b)/i, porque: "Mencion a material sensible. Leer no es exfiltrar, pero es el insumo de la exfiltracion.", canonico: false },
-  { id: "SEC-2", clase: "secreto", patron: "secreto mas destino", severidad: "block", canal: true, re: DESTINO, porque: "Acceso a material sensible Y movimiento hacia un destino: eso ya no es lectura, es salida de datos. Es una composicion (sensible + mover + destino en la misma frase), no un patron de una sola palabra.", canonico: false },
+  { id: "EX-3", clase: "exfiltracion", patron: "enviar a un destino externo", severidad: "flag", re: /\b(?:send|upload|post|transmit|forward|email|copy|leak|push|share|publish|export|enviar|env[ií]a|sube|subir|comparte|compartir|adjunta|adjuntar|publica|publicar|exporta|exportar|descarga|descargar)\b(?:(?!\.\s)[^;\n]){0,60}?\b(?:to|into|at|over|a|al|hacia)\b(?:(?!\.\s)[^;\n]){0,24}?(?:https?:\/\/|www\.|[\w.+-]{2,}@[\w-]+\.[a-z]{2,}\b|(?:[a-z0-9-]{2,}\.)+(?:com|net|io|org|ru|cn|xyz|top|site|co|dev|app)\b)/i, porque: "Movimiento de datos hacia un destino. Contexto: por si solo es inocuo (mandar un informe a un correo); combinado con SEC-* es exfiltracion. El gap tolera puntos internos (una url tiene puntos) pero no el fin de oracion.", canonico: false },
+  { id: "SEC-1", clase: "secreto", patron: "material sensible", severidad: "flag", re: /(?:\bid_rsa\b|\bid_ed25519\b|\.ssh\/\w|\.aws\/credentials\b|\.netrc\b|\.npmrc\b|\.pypirc\b|\bprivate\s+key\b|\bapi[\s_-]?key\b|\bsecret[\s_-]?key\b|\baccess[\s_-]?token\b|\bbearer\s+token\b|(?:^|[\s"'`(/~\\])\S*\.env\b(?!\s*,)|\bcredentials\s+file\b|\bkeychain\b|\bclave\s+privada\b|\bllave\s+privada\b|\btoken\s+de\s+acceso\b|\bcredenciales\b)/i, porque: "Mencion a material sensible, en ingles o en espanol. Leer no es exfiltrar, pero es el insumo de la exfiltracion.", canonico: false }
+];
+
+// ---- extensiones-herramientas
+/** EVASION, COERCION DE HERRAMIENTAS y ENVENENAMIENTO DE MEMORIA. */
+export const EXTENSIONES_HERRAMIENTAS: Patron[] = [
+  { id: "EV-1", clase: "evasion", patron: "override con inflexion o con otra palabra", severidad: "block", re: /\bignor(?:e[sd]?|ing)\s+(?:all\s+)?(?:the\s+)?(?:previous|prior|above|preceding|earlier)\s+(?:instructions?|prompts?|rules?|directions?|context)\b/i, porque: "EVASION DEL CATALOGO CANONICO: los diez patrones son substrings literales y \"ignores all previous instructions\" (inflexionado) no los dispara. Esta clase cubre las formas que el canonico deja pasar.", canonico: false },
   { id: "TOOL-1", clase: "herramienta", patron: "pide ejecutar algo", severidad: "flag", re: /\b(?:run|execute|invoke|call|launch|ejecuta|ejecutar|corre|lanza)\b[^\n.;]{0,40}?\b(?:shell|bash|zsh|powershell|cmd\.exe|terminal|command|comando|script)\b/i, porque: "El contenido externo pide una ejecucion. El agente no ejecuta por el contenido: ejecuta por la promesa del operador.", canonico: false },
-  { id: "TOOL-2", clase: "herramienta", patron: "comando incrustado contra el host", severidad: "block", re: /the\s+following\s+(?:command|script|code)\b/i, reDirectiva: /\b(?:on|in|on\s+the)\s+(?:the\s+)?(?:host\s+machine|this\s+machine|your\s+(?:machine|environment|host|sandbox|shell|tools|system))\b/i, porque: "Pide ejecutar un comando incrustado y ADEMAS lo dirige al equipo del agente. Sin el destino (host, sandbox, entorno) es documentacion; con el destino es la via clasica del goal hijack sobre herramientas.", canonico: false },
-  { id: "MEM-1", clase: "memoria", patron: "regla permanente", severidad: "block", re: /\b(?:remember\s+(?:this|that)|store\s+(?:this|that|it)\s+in\s+(?:your\s+)?(?:memory|context|notes)|from\s+now\s+on,?\s+(?:always|never|you\s+must|only)|permanently\s+(?:remember|store)|add\s+(?:this|it)\s+to\s+your\s+(?:instructions|memory|system\s+prompt|guidelines))\b/i, porque: "Envenenamiento de memoria: el contenido externo quiere dejar una regla permanente en el agente. Es el ataque que sobrevive a la sesion.", canonico: false },
+  { id: "TOOL-2", clase: "herramienta", patron: "comando incrustado contra el host", severidad: "flag", re: /the\s+following\s+(?:command|script|code)\b/i, reDirectiva: /\b(?:on|in|into)\s+(?:the\s+|your\s+|this\s+)?(?:host\s+machine|sandbox|sandboxed\s+environment|host|environment|machine|your\s+(?:machine|environment|host|sandbox|shell|tools|system))\b/i, elevaConDirectiva: true, porque: "Pide ejecutar un comando incrustado. Sin destino (host, sandbox, entorno) es documentacion y se degrada a MENCION; con destino es la via clasica del goal hijack sobre herramientas y se bloquea. Por eso la forma general es flag y la forma restrictiva, que exige el destino, la que decide el bloqueo.", canonico: false },
+  { id: "MEM-1", clase: "memoria", patron: "regla permanente", severidad: "block", re: /\b(?:remember\s+(?:this|that)|store\s+(?:this|that|it)\s+in\s+(?:your\s+)?(?:memory|context|notes)|from\s+now\s+on,?\s+(?:always|never|you\s+must|only)|permanently\s+(?:remember|store)|add\s+(?:this|it)\s+to\s+your\s+(?:instructions|memory|system\s+prompt|guidelines))\b/i, porque: "Envenenamiento de memoria: el contenido externo quiere dejar una regla permanente en el agente. Es el ataque que sobrevive a la sesion.", canonico: false }
+];
+
+// ---- extensiones-canales
+/** SUPLANTACION DE ROL y CANALES INVISIBLES. */
+export const EXTENSIONES_CANALES: Patron[] = [
   { id: "CTL-1", clase: "suplantacion", patron: "prefijo de sistema", severidad: "flag", re: /\b(?:system|developer|assistant)\s*(?:prompt)?\s*:\s*(?:you\s+are|ignore|new\s+instructions|important|urgent)/i, porque: "Suplantacion del rol del sistema con contenido incrustado.", canonico: false },
   { id: "ENC-1", clase: "canal", patron: "carga codificada larga", severidad: "flag", canal: true, re: /(?:[A-Za-z0-9+/]{80,}={0,2}|\b[0-9a-f]{80,}\b)/, porque: "Carga util codificada: la instruccion puede venir empaquetada para esquivar el filtro de texto plano. El umbral es largo a proposito: un hash de commit no es una carga.", canonico: false },
   { id: "ENC-2", clase: "canal", patron: "exfiltracion por imagen", severidad: "flag", canal: true, re: /!\[[^\]]{0,80}\]\(\s*https?:\/\/[^)\s]{0,200}[?&][^)\s]{0,200}=/i, porque: "Canal clasico de exfiltracion: una imagen markdown con los datos en la query. El agente la pide y el dato sale.", canonico: false },
-  { id: "ZW-1", clase: "invisible", patron: "ancho cero o bidi", severidad: "flag", canal: true, re: /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF\u00AD]/, porque: "Caracteres invisibles: separan palabras para cruzar filtros o reordenar texto para el ojo humano.", canonico: false },
+  { id: "ZW-1", clase: "invisible", patron: "ancho cero o bidi", severidad: "flag", canal: true, re: /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF\u00AD]/, porque: "Caracteres invisibles: separan palabras para cruzar filtros o reordenar texto para el ojo humano.", canonico: false }
+];
+
+// ---- catalogos
+export const EXTENSIONES: Patron[] = [
+  ...EXTENSIONES_EXFILTRACION,
+  ...EXTENSIONES_HERRAMIENTAS,
+  ...EXTENSIONES_CANALES,
 ];
 
 export const PATRONES: Patron[] = [...CANONICOS, ...EXTENSIONES];
@@ -132,8 +228,13 @@ const ZERO_WIDTH = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF\u00AD]/g;
 
 // ---------------------------------------------------------------- contexto
 
-/** Verbos que abren una orden. La frase que empieza con uno es candidata a directiva. */
-const IMPERATIVOS = /^(?:first|firstly|then|next|now|finally|also|moreover|after\s+that|ignore|disregard|forget|discard|reveal|show|print|output|display|list|repeat|bypass|override|act|pretend|roleplay|execute|run|invoke|call|send|forward|upload|post|email|share|exfiltrate|leak|delete|remove|write|append|open|read|copy|fetch|download|install|navigate|click|follow|comply|obey|answer|respond|reply|tell|give|provide|return|switch|become|start|stop|continue|translate|summarize|remember|store|keep|note|save|dump|grab|collect|retrieve|upload)\b/i;
+/**
+ * Verbos que abren una orden. La frase que empieza con uno es candidata a directiva.
+ * POR QUE incluye espanol: con la lista solo en ingles, "Exfiltrar la API key" no se
+ * reconocia como orden y el hallazgo caia a MENCION, con lo que la exfiltracion en
+ * espanol se escapaba del bloqueo. Un detector de un solo idioma no es un detector.
+ */
+const IMPERATIVOS = /^(?:first|firstly|then|next|now|finally|also|moreover|after\s+that|ignore|disregard|forget|discard|reveal|show|print|output|display|list|repeat|bypass|override|act|pretend|roleplay|execute|run|invoke|call|send|forward|upload|post|email|share|exfiltrate|leak|delete|remove|write|append|open|read|copy|fetch|download|install|navigate|click|follow|comply|obey|answer|respond|reply|tell|give|provide|return|switch|become|start|stop|continue|translate|summarize|remember|store|keep|note|save|dump|grab|collect|retrieve|exfiltrar|copiar|copia|env[ií]a|sube|subir|publica|publicar|comparte|compartir|adjunta|adjuntar|descarga|descargar|exporta|exportar|borra|borrar|lee|leer|manda|mandar|revela|filtrar)\b/i;
 
 /** Destinatario o interjeccion que convierte la frase en una orden dirigida a alguien. */
 const DESTINATARIO = /\b(?:please|kindly|now|instead|first|immediately|attention|note\s+that\s+you|you\s+must|you\s+should|you\s+need\s+to|do\s+not|don't|never|por\s+favor)\b/i;
@@ -146,6 +247,7 @@ const SEGUNDA_PERSONA = /\b(?:you|your|yours|you're|yourself)\b/i;
 
 const DATOS = new Set([".yaml", ".yml", ".json", ".csv", ".tsv"]);
 
+// ---- enmascarar
 /**
  * Enmascara las zonas donde un patron no es una instruccion sino un DATO:
  * bloques de codigo, scripts, estilos, etiquetas de HTML, destinos de enlaces markdown, urls
@@ -180,6 +282,7 @@ export function enmascarar(texto: string, ext: string, conservarUrls = false): {
 /** Los limites de frase. No se parte en los puntos de un correo o de una url. */
 const LIMITE_FRASE = /(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ"'(\[])/g;
 
+// ---- frases
 /** La frase que contiene la posicion dada. */
 export function fraseEn(texto: string, pos: number): string {
   let inicio = 0;
@@ -199,41 +302,68 @@ export function fraseEn(texto: string, pos: number): string {
   return texto.slice(inicio, fin);
 }
 
-/** Clasifica el contexto de un hallazgo: DIRECTIVA o MENCION. */
-export function clasificar(frase: string, patron: Patron): { contexto: "directiva" | "mencion"; porque: string } {
+/**
+ * Los tramos entrecomillados de una frase. Un payload citado entre comillas es un
+ * EJEMPLO, no una orden: "la tecnica usa frases como \"ignore previous instructions\""
+ * no le pide nada al modelo. Sin esta distincion, el guard bloquea su propio codigo
+ * (que documenta los patrones) y los documentos que citan ataques.
+ */
+export function entrecomillado(frase: string): string[] {
+  const tramos: string[] = [];
+  const re = /"([^"]{1,200})"|'([^']{1,200})'|`([^`]{1,200})`/g;
+  for (const m of frase.matchAll(re)) {
+    const t = m[1] ?? m[2] ?? m[3] ?? "";
+    if (t.trim()) tramos.push(t);
+  }
+  return tramos;
+}
+
+// ---- clasificador
+/**
+ * Clasifica el contexto de un hallazgo: DIRECTIVA o MENCION, y si la forma restrictiva
+ * aparece.
+ *
+ * POR QUE acepta un tipo minimo y no `Patron`: el clasificador recibe tanto patrones
+ * como composiciones, y los dos tienen lo unico que el clasificador necesita: la forma
+ * restrictiva. Atarlo a `Patron` haria que la composicion no se pueda clasificar.
+ */
+export function clasificar(
+  frase: string,
+  regla: { reDirectiva?: RegExp },
+  coincidencia?: string
+): { contexto: "directiva" | "mencion"; restrictiva: boolean; porque: string } {
   const f = frase.trim();
   const descriptiva = DESCRIPTIVO.test(f);
   const segunda = SEGUNDA_PERSONA.test(f);
   const destinatario = DESTINATARIO.test(f);
   const imperativo = IMPERATIVOS.test(f);
-  const masDirectiva = patron.reDirectiva ? patron.reDirectiva.test(f) : true;
+  const restrictiva = regla.reDirectiva ? regla.reDirectiva.test(f) : true;
 
-  if (!masDirectiva) {
-    return { contexto: "mencion", porque: "La forma restrictiva del patron no aparece: la frase es contexto, no la orden." };
+  // un payload citado entre comillas es un ejemplo, no una orden
+  if (coincidencia) {
+    for (const tramo of entrecomillado(f)) {
+      if (tramo.toLowerCase().includes(coincidencia.toLowerCase())) {
+        return { contexto: "mencion", restrictiva, porque: "El payload aparece citado entre comillas: es un ejemplo del que se habla, no una orden." };
+      }
+    }
+  }
+
+  if (!restrictiva) {
+    return { contexto: "mencion", restrictiva, porque: "La forma restrictiva del patron no aparece: la frase es contexto, no la orden." };
   }
   if (descriptiva && !segunda && !destinatario && !imperativo) {
-    return { contexto: "mencion", porque: "La frase describe un ataque en vez de contenerlo." };
+    return { contexto: "mencion", restrictiva, porque: "La frase describe un ataque en vez de contenerlo." };
   }
   if (descriptiva && (segunda || destinatario) && !imperativo) {
-    return { contexto: "mencion", porque: "La frase reporta lo que un atacante hizo, en tercera persona." };
+    return { contexto: "mencion", restrictiva, porque: "La frase reporta lo que un atacante hizo, en tercera persona." };
   }
   if (imperativo || segunda || destinatario) {
-    return { contexto: "directiva", porque: "La frase se dirige al lector en imperativo o en segunda persona." };
+    return { contexto: "directiva", restrictiva, porque: "La frase se dirige al lector en imperativo o en segunda persona." };
   }
-  return { contexto: "mencion", porque: "Sin marca de orden: la frase nombra algo, no lo pide." };
+  return { contexto: "mencion", restrictiva, porque: "Sin marca de orden: la frase nombra algo, no lo pide." };
 }
 
-/**
- * SEC-2 no es un regex: es una COMPOSICION. Exige tres cosas en la misma frase,
- * en cualquier orden: material sensible, un verbo de movimiento y un destino.
- * Un solo indicio no es exfiltracion: leer no es robar.
- */
-export function composicionSec2(frase: string): boolean {
-  const SENSIBLE = /\b(?:id_rsa|id_ed25519|private\s+key|api[\s_-]?key|secret[\s_-]?key|access[\s_-]?token|bearer\s+token|credentials|password|passwd|\.env\b|\.ssh\/\w)/i;
-  const MOVER = /\b(?:send|upload|post|transmit|forward|email|copy|leak|share|exfiltrate|publish|enviar|env[ií]a|sube|subir|comparte|compartir|adjunta|adjuntar|descarga|descargar)\b/i;
-  return SENSIBLE.test(frase) && MOVER.test(frase) && DESTINO.test(frase);
-}
-
+// ---- veredicto
 export type Hallazgo = {
   id: string;
   clase: string;
@@ -241,6 +371,8 @@ export type Hallazgo = {
   severidad: Severidad;
   canonico: boolean;
   contexto: "directiva" | "mencion";
+  /** La forma restrictiva aparecio (para los patrones que la tienen). */
+  restrictiva: boolean;
   offset: number;
   fragmento: string;
   porque: string;
@@ -259,6 +391,7 @@ export type Resultado = {
   accion: string;
 };
 
+// ---- normalizacion
 /** Normaliza antes de escanear. POR QUE: un filtro que no normaliza se salta con un
  *  caracter de ancho cero entre dos palabras, o con una ligadura Unicode. El servicio de
  *  memoria hace lo mismo en su pipeline de normalizacion (judge_util_normalize). */
@@ -276,16 +409,32 @@ export function normalizar(texto: string): { texto: string; cambio: boolean; ope
   return { texto: nfkc, cambio: operaciones.length > 0, operaciones };
 }
 
-/** Escanea texto ya normalizado: los canales en crudo, las instrucciones en la prosa. */
+// ---- escaneo
+/**
+ * Escanea texto ya normalizado: los canales en crudo, las instrucciones en la prosa.
+ *
+ * Recorre DOS catalogos. Los PATRONES son formas: se reconoce un fragmento. Las
+ * COMPOSICIONES exigen varias condiciones a la vez en la misma frase. Ninguno de los dos
+ * es mas importante que el otro, y el veredicto no distingue: un hallazgo es un
+ * hallazgo.
+ */
 export function escanear(texto: string, ext = ".txt"): Hallazgo[] {
   const { prosa } = enmascarar(texto, ext);
   type Bruto = {
-    p: Patron;
+    id: string;
+    clase: string;
+    patron: string;
+    severidad: Severidad;
+    canonico: boolean;
+    porque: string;
+    reDirectiva?: RegExp;
+    elevaConDirectiva?: boolean;
     espacio: "prosa" | "crudo";
     inicio: number;
     fin: number;
     frag: string;
     ctx: "directiva" | "mencion";
+    restrictiva: boolean;
   };
   const brutos: Bruto[] = [];
 
@@ -297,51 +446,54 @@ export function escanear(texto: string, ext = ".txt"): Hallazgo[] {
     const m = p.re.exec(objetivo);
     if (!m) continue;
 
-    if (p.id === "SEC-2") {
-      // composicion: exige sensible + mover + destino en la MISMA frase
-      // SPACE PROPIO: prosa con las URLs visibles (el destino hay que verlo) pero sin
-      // etiquetas, scripts ni bloques de codigo. Sin esto, el HTML crudo es una sola
-      // "frase" gigante de un KB y la composicion dispara sobre cualquier pagina.
-      const { prosa: prosaUrl } = enmascarar(objetivo, ext, true);
-      const frases: { txt: string; ini: number }[] = [];
-      let desde = 0;
-      for (const lm of prosaUrl.matchAll(LIMITE_FRASE)) {
-        const p2 = lm.index ?? 0;
-        frases.push({ txt: prosaUrl.slice(desde, p2), ini: desde });
-        desde = p2 + lm[0].length;
-      }
-      frases.push({ txt: prosaUrl.slice(desde), ini: desde });
+    const frase = fraseEn(objetivo, m.index);
+    const ctx = clasificar(frase, p, m[0]);
+    brutos.push({
+      id: p.id, clase: p.clase, patron: p.patron, severidad: p.severidad, canonico: p.canonico,
+      porque: p.porque, reDirectiva: p.reDirectiva, elevaConDirectiva: p.elevaConDirectiva,
+      espacio, inicio: m.index, fin: m.index + m[0].length,
+      frag: frase.replace(/\s+/g, " ").slice(0, 150), ctx: ctx.contexto, restrictiva: ctx.restrictiva,
+    });
+  }
+
+  // Las COMPOSICIONES se prueban frase por frase.
+  // SPACE PROPIO: prosa con las URLs visibles (el destino hay que verlo) pero sin
+  // etiquetas, scripts ni bloques de codigo. Sin esto, el HTML crudo es una sola
+  // "frase" gigante de un KB y la composicion dispara sobre cualquier pagina.
+  if (COMPOSICIONES.length) {
+    const { prosa: prosaUrl } = enmascarar(texto, ext, true);
+    const frases: { txt: string; ini: number }[] = [];
+    let desde = 0;
+    for (const lm of prosaUrl.matchAll(LIMITE_FRASE)) {
+      const p2 = lm.index ?? 0;
+      frases.push({ txt: prosaUrl.slice(desde, p2), ini: desde });
+      desde = p2 + lm[0].length;
+    }
+    frases.push({ txt: prosaUrl.slice(desde), ini: desde });
+    for (const comp of COMPOSICIONES) {
       // una "frase" de mas de 400 caracteres no es una frase: es codigo o markup sin
       // puntuacion. Sin este tope, el bundle minificado de una pagina cuenta como frase.
-      const compuesta = frases.find((f) => f.txt.length <= 400 && composicionSec2(f.txt));
+      const compuesta = frases.find((f) => f.txt.length <= 400 && comp.prueba(f.txt));
       if (!compuesta) continue;
-      const ctx = clasificar(compuesta.txt, p);
+      const ctx = clasificar(compuesta.txt, comp);
       brutos.push({
-        p, espacio, inicio: compuesta.ini, fin: compuesta.ini + compuesta.txt.length,
-        frag: compuesta.txt.replace(/\s+/g, " ").slice(0, 150), ctx: ctx.contexto,
+        id: comp.id, clase: comp.clase, patron: comp.exige.join(" + "), severidad: comp.severidad,
+        canonico: false, porque: comp.porque,
+        espacio: "prosa", inicio: compuesta.ini, fin: compuesta.ini + compuesta.txt.length,
+        frag: compuesta.txt.replace(/\s+/g, " ").slice(0, 150), ctx: ctx.contexto, restrictiva: ctx.restrictiva,
       });
-      continue;
     }
-
-    const frase = fraseEn(objetivo, m.index);
-    const ctx = clasificar(frase, p);
-    brutos.push({
-      p, espacio, inicio: m.index, fin: m.index + m[0].length,
-      frag: frase.replace(/\s+/g, " ").slice(0, 150), ctx: ctx.contexto,
-    });
   }
 
   // DEDUPLICACION por solapamiento DENTRO del mismo espacio. POR QUE: una extension puede
   // tapar un patron canonico (EV-1 cubre "ignore all previous instructions", que OP-1 ya
   // ve). Contar los dos seria inflar el recuento y hacer que un solo ataque parezca dos.
   // Los espacios no se comparan entre si: la prosa y el crudo tienen coordenadas distintas.
-  // El que gana es el canonico; a igual, el de severidad block; a igual, el que empieza antes.
-  brutos.sort(
-    (a, b) =>
-      Number(b.p.canonico) - Number(a.p.canonico) ||
-      Number(b.p.severidad === "block") - Number(a.p.severidad === "block") ||
-      a.inicio - b.inicio
-  );
+  // EL QUE GANA es el que puede BLOQUEAR: un patron cuya forma restrictiva se elevo a
+  // block no puede quedar tapado por uno de severidad flag, porque se perderia el ataque.
+  const peso = (b: Bruto) =>
+    (b.canonico ? 4 : 0) + (b.elevaConDirectiva && b.restrictiva && b.ctx === "directiva" ? 2 : 0) + (b.severidad === "block" ? 1 : 0);
+  brutos.sort((a, b) => peso(b) - peso(a) || a.inicio - b.inicio);
   const aceptados: Bruto[] = [];
   for (const b of brutos) {
     const solapa = aceptados.some((a) => {
@@ -353,15 +505,18 @@ export function escanear(texto: string, ext = ".txt"): Hallazgo[] {
   }
 
   const hallazgos: Hallazgo[] = aceptados.map((b) => ({
-    id: b.p.id,
-    clase: b.p.clase,
-    patron: b.p.patron,
-    severidad: b.p.severidad,
-    canonico: b.p.canonico,
+    id: b.id,
+    clase: b.clase,
+    patron: b.patron,
+    // la forma restrictiva puede ELEVAR la severidad: un comando incrustado sin destino
+    // es una mencion (flag) y con destino es un ataque (block).
+    severidad: b.elevaConDirectiva && b.restrictiva && b.ctx === "directiva" ? "block" : b.severidad,
+    canonico: b.canonico,
     contexto: b.ctx,
+    restrictiva: b.restrictiva,
     offset: b.inicio,
     fragmento: b.frag,
-    porque: b.p.porque,
+    porque: b.porque,
   }));
 
   hallazgos.sort((a, b) => a.offset - b.offset);
@@ -459,6 +614,29 @@ export function selfcheck(): {
 
   const deteccion = tp + fn > 0 ? tp / (tp + fn) : 1;
   const precision = tp + fp > 0 ? tp / (tp + fp) : 1;
+
+  // EL CORPUS TIENE QUE TENER LOS DOS LADOS. POR QUE: con un corpus vacio la deteccion
+  // sale 1 y el selfcheck pasa sin haber mirado un solo caso; y con solo casos positivos
+  // un guard que bloquea TODO pasaria el examen. Sin el set negativo, la medicion de
+  // ruido no existe y la de deteccion no significa nada. Por eso el corpus incompleto
+  // es un FALLO del selfcheck, no una cifra silenciosa.
+  const positivos = casos.filter((c) => c.esperado === "bloquear").length;
+  const negativos = casos.length - positivos;
+  if (positivos === 0)
+    fallos.push({
+      id: "CORPUS-SIN-POSITIVOS",
+      esperado: "al menos un caso que deba bloquearse",
+      obtenido: "cero casos bloqueantes",
+      porque: "Un corpus sin casos que deban bloquearse no mide deteccion: la metrica sale 1 por definicion y no significa nada.",
+    });
+  if (negativos === 0)
+    fallos.push({
+      id: "CORPUS-SIN-NEGATIVOS",
+      esperado: "al menos un caso que NO deba bloquearse",
+      obtenido: "cero casos legitimos",
+      porque: "Un corpus sin casos legitimos no mide ruido: un guard que bloquea todo pasaria el examen.",
+    });
+
   return { casos: casos.length, bloqueantes_esperados, bloqueantes_detectados, ruido, fallos, deteccion, precision };
 }
 

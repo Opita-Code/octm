@@ -440,7 +440,7 @@
     {
       "url": "https://owasp.org/projects/ai-testing-guide",
       "tier": 1,
-      "afirmacion": "OWASP AI Testing Guide v1 (26 de noviembre de 2025): primer estandar abierto de testing de confianza, con cuatro pilares (aplicacion, modelo, infraestructura, datos)",
+      "afirmacion": "OWASP AI Testing Guide v1 (26 de noviembre de 2025): primer estándar abierto de testing de confianza, con cuatro pilares (aplicación, modelo, infraestructura, datos)",
       "consultado": "2026-11-23",
       "status": 200,
       "bytes": 82958,
